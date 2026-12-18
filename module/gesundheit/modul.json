@@ -6,6 +6,28 @@
   "standard": true,
   "reihenfolge": 20,
   "haken": "haken.py",
+  "einstellungen": {
+    "befundordner": []
+  },
+  "felder": [
+    {
+      "schluessel": "befundordner",
+      "titel": "Ordner mit Befunden",
+      "art": "zeilen",
+      "hilfe": "Neu abgelegte Dokumente aus diesen Ordnern übernimmt der Ablagelauf in den Gesundheitszwilling (ein Ordner je Zeile, relativ zur Ablage). Leer: Gesundheitsordner der Ablage, darin der Unterordner mit deinem Rufnamen.",
+      "platzhalter": "personal/08_Health/Nora",
+      "en": {
+        "titel": "Folders with medical records",
+        "hilfe": "The filing run adds newly filed documents from these folders to the health twin (one folder per line, relative to the filing folder). Empty: the health folder of your filing structure, and in it the subfolder with your first name."
+      }
+    }
+  ],
+  "ablauf": {
+    "nachlauf": [
+      "{kern_python}",
+      "{modul}/befunde.py"
+    ]
+  },
   "mcp": [
     {
       "name": "gesundheit",

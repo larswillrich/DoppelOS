@@ -144,7 +144,7 @@ export async function seiteEinstellungen(main, _q, t) {
           return schalter(`module.${m.id}`, e.module[m.id], mtext(m, "name"), braucht.length ? tr`${b} Braucht: ${braucht.join(", ")}.` : b); })}
       </section>
       ${d.module.filter((m) => e.module[m.id] && m.felder.length).map((m) => html`<section class="panel"><h2>${mtext(m, "name")}</h2>
-        ${m.felder.map((f) => feld(mtext(f, "titel"), text(e, `modul.${m.id}.${f.schluessel}`, f.platzhalter || ""), mtext(f, "hilfe")))}</section>`)}
+        ${m.felder.map((f) => feld(mtext(f, "titel"), (f.art === "zeilen" ? zeilen : text)(e, `modul.${m.id}.${f.schluessel}`, f.platzhalter || ""), mtext(f, "hilfe")))}</section>`)}
 
       <section class="panel"><h2>Ablage</h2>
         ${pfadfeld(e, "ablage.ordner", "Ablageordner", "Hier liegen alle Dokumente. Gut geeignet ist ein Ordner in Google Drive, iCloud oder Dropbox. Verschoben wird beim Ändern nichts.")}

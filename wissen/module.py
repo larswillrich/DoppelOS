@@ -17,14 +17,15 @@ modul.json (Pfade relativ zum Modulordner, alles ausser id und name freiwillig):
     dienste                                [{name, ordner, befehl, pruefen (URL), venv (Ordner mit pyproject.toml)}]
     leitstand                              {seiten: [{route, titel, ikon, beschreibung, skript}], css: […], sprache_en: Datei}
     menueleiste                            {titel, titel_en, symbol (SF Symbol), ziel ("#/…"), hilfe, hilfe_en}
-    ablauf                                 {abruf: Skript}: läuft im ersten Schritt des Ablagelaufs neben dem Mail-Abruf
+    ablauf                                 {abruf: Skript}: läuft im ersten Schritt des Ablagelaufs neben dem Mail-Abruf;
+                                           {nachlauf: Befehl}: läuft im letzten Schritt nach der Analyse (neu Abgelegtes übernehmen)
     sicherung                              {name, wenn (Datei), befehl}: nächtliche Sicherung, nur wenn «wenn» existiert
     eigene_dateien                         kleine lokale Regeln, die die Sicherung nach _System/Einstellungen/ kopiert
     tests                                  Ordner mit unittest-Tests (laufen mit tests/ zusammen)
 
 Nur Standardbibliothek, läuft auch mit dem Python 3.9 von macOS (die Shell-Starter lesen es über pfade.py).
     python3 wissen/module.py                  eingeschaltete Module
-    python3 wissen/module.py abruf|sicherung  Befehle für Ablage-Komplett.command bzw. sicherung.sh (eine Zeile je Befehl, JSON)
+    python3 wissen/module.py abruf|nachlauf|sicherung  Befehle für Ablage-Komplett.command bzw. sicherung.sh (eine Zeile je Befehl, JSON)
 """
 import importlib.util, json, os, sys
 
@@ -212,11 +213,14 @@ def menueleiste(e=None):
 
 
 def befehle(art, e=None):
-    """Befehle für die Shell: abruf (Ablagelauf, Schritt 1) oder sicherung (nächtlich)."""
+    """Befehle für die Shell: abruf (Ablagelauf, Schritt 1), nachlauf (Ablagelauf, Schritt 4) oder sicherung (nächtlich)."""
     aus = []
     for m in aktiv(e):
         if art == "abruf" and m.ablauf.get("abruf"):
             aus.append({"modul": m.id, "name": m.name, "ordner": m.ordner, "befehl": [m.pfad(m.ablauf["abruf"])]})
+        if art == "nachlauf" and m.ablauf.get("nachlauf"):
+            b = m.ablauf["nachlauf"]
+            aus.append({"modul": m.id, "name": m.name, "ordner": m.ordner, "befehl": m.befehl(b) if isinstance(b, list) else [m.pfad(b)]})
         if art == "sicherung" and m.sicherung:
             s = m.sicherung
             aus.append({"modul": m.id, "name": s.get("name", m.name), "ordner": m.ordner, "befehl": m.befehl(s["befehl"]),
@@ -236,7 +240,7 @@ def tests():
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     art = sys.argv[1] if len(sys.argv) > 1 else "liste"
-    if art in ("abruf", "sicherung"):
+    if art in ("abruf", "nachlauf", "sicherung"):
         for b in befehle(art):
             print(json.dumps(b, ensure_ascii=False))
     elif art == "eigene_dateien":
