@@ -13,7 +13,7 @@ const merke = { bereich: "herz", reihe: "druck" };     // bleibt bis zum Neulade
 
 export async function seiteGesundheit(main, q, t) {
   zeichne(main, html`<div class="laden">Lade Gesundheitsdaten …</div>`);
-  const [d, roh, plan, signale] = await Promise.all([api("gesundheit/uebersicht"), api("gesundheit/reihen"), api("gesundheit/plan"), api("gesundheit/signale")]);
+  const [d, roh, plan, signale] = await Promise.all([api("gesundheit/uebersicht"), api("gesundheit/reihen"), api("gesundheit/plan"), api("gesundheit/signale").catch(() => null)]);      // ohne Signaldaten: Netz fehlt
   if (!aktuell(t)) return;
   if (!d.verfuegbar) {
     zeichne(main, html`<div class="seite"><div class="seitenkopf"><h1>Gesundheit</h1></div><p class="leer">Auf diesem Mac liegt noch keine Gesundheitsdatenbank. Befunde lädt <code>module/gesundheit/gesundheit.py --einlesen</code>.</p></div>`);

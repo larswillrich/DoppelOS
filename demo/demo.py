@@ -189,12 +189,12 @@ def anlegen():
     os.makedirs(os.path.join(ORDNER, ".local/share/doppelos"))
     open(os.path.join(ORDNER, MARKE), "w").close()
     with open(os.path.join(ORDNER, ".local/share/doppelos/einstellungen.json"), "w", encoding="utf-8") as f:
-        json.dump({"eingerichtet": True, "profil": {"name": "Nora Muster", "rufname": "Nora", "ort": "Musterstadt", "haushalt": ["Ben Muster"]},
+        json.dump({"eingerichtet": True, "profil": {"name": "Nora Muster", "rufname": "Nora", "ort": "Musterstadt, Schweiz", "haushalt": ["Ben Muster"]}, "region": {"land": "ch"}, "sprache": "en",
                    "ablage": {"ordner": "~/Ablage"}, "abholen": [], "app": {"name": "NoraOS"}}, f, ensure_ascii=False)
     umgebung = kind()
     subprocess.run([sys.executable, __file__, "--innen"], env=umgebung, check=True)
     if os.path.exists(FINANZ_PYTHON):
-        subprocess.run([FINANZ_PYTHON, os.path.join(REPO, "demo/finanzen.py")], env=umgebung, cwd=FINANZ, check=True)
+        subprocess.run([FINANZ_PYTHON, os.path.join(REPO, "demo/finanzen_demo.py")], env=umgebung, cwd=FINANZ, check=True)
     print(f"Demo angelegt: {ORDNER}")
 
 
