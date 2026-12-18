@@ -13,8 +13,9 @@ Beim allerersten Lauf gilt der vorhandene Bestand als angesehen (--alle nimmt ih
 
     python befunde.py            neue Dokumente übernehmen        Exit 0 gut, 3 nichts zu tun, 1 Warnung
     python befunde.py --zeigen   nur auflisten, was anstünde
+    python befunde.py --erneut <pfad> …   Dokumente nochmals lesen (schon Erfasstes wird übersprungen bzw. ergänzt)
 """
-import datetime, glob, json, os, sys
+import datetime, glob, json, os, re, sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HIER, os.path.join(HIER, "..", "..", "wissen")]
@@ -63,6 +64,9 @@ Regeln:
   (Praxis/Labor), auffaellig=true nur bei einem auffälligen Befund. Vorher die Akte prüfen: Gibt es den Eintrag schon (gleiche
   Untersuchung, Diagnose, gleiches Medikament), nicht doppelt anlegen, sondern unter aenderungen ergänzen (id aus der Akte,
   nur die geänderten Felder; details dann vollständig neu formulieren, Bestehendes behalten).
+- details bleiben kurz (wenige Sätze): Beim Ergänzen nur Neues einarbeiten, keine Aufzählung je Dokument und keine Beschreibung
+  einzelner Bilder. Standbilder, Fotos oder Kopien ohne eigenen Befundtext, die nichts über die Akte hinaus zeigen: relevant=true,
+  aber nichts eintragen und nichts ändern.
 - Ein neues Rezept: beim Medikament gueltig_bis und details nachführen. Ein erledigter offener Punkt (art «offen»): status und bis setzen.
 - plan_erledigt: Schlüssel aus dem Plan nur, wenn das Dokument eindeutig belegt, dass genau dieser Punkt erledigt ist.
 - zusammenfassung: ein Satz, was das Dokument ist und was du übernimmst (ohne Messwerte).
@@ -182,6 +186,19 @@ def prompt(pfad, text):
                          groessen=_groessen(), text=text[:MAX_TEXT] or "(kein Text im Index)")
 
 
+def _referenz(w):
+    """Referenzen in Worten («bis 50», «ab 40», «unter 5») in die lesbare Form (≤50, ≥40, <5) bringen."""
+    if str(w.get("einheit") or "").strip().lower() in ("ohne einheit", "ohne", "-", "–", "keine", "ratio", "quotient"):
+        w = {k: v for k, v in w.items() if k != "einheit"}
+    r = str(w.get("referenz") or "").strip()
+    for wort, zeichen in (("bis", "≤"), ("ab", "≥"), ("unter", "<"), ("über", ">"), ("kleiner", "<"), ("grösser", ">"), ("größer", ">")):
+        m = re.match(rf"^{wort}\s*([0-9]+(?:[.,][0-9]+)?)\s*$", r, re.I)
+        if m:
+            w = {**w, "referenz": zeichen + m.group(1).replace(",", ".")}
+            break
+    return w
+
+
 def uebernehmen(pfad, a):
     """Antwort des Modells in die Akte schreiben. Liefert (Kurztext, Fehlerliste)."""
     if not a.get("relevant"):
@@ -196,7 +213,7 @@ def uebernehmen(pfad, a):
         if not z:
             fehler.append(f"Wert {w.get('groesse')} ohne Zeit")
             continue
-        zeiten.setdefault(z, []).append({k: v for k, v in w.items() if k != "zeit" and v not in (None, "")})
+        zeiten.setdefault(z, []).append(_referenz({k: v for k, v in w.items() if k != "zeit" and v not in (None, "")}))
     n = 0
     for z, werte in zeiten.items():
         try:
@@ -206,7 +223,15 @@ def uebernehmen(pfad, a):
                 try:
                     n += len(G.werte_eintragen(z, [w], q).get("eingetragen", []))
                 except Exception as e:
-                    fehler.append(f"Wert {w.get('groesse')} {z}: {e}")
+                    if "referenz" not in w:
+                        fehler.append(f"Wert {w.get('groesse')} {z}: {e}")
+                        continue
+                    ohne = {k: v for k, v in w.items() if k != "referenz"}     # Referenz unlesbar: Wert trotzdem, Referenz als Notiz
+                    ohne["notiz"] = "; ".join(x for x in (w.get("notiz"), f"Referenz laut Befund: {w['referenz']}") if x)
+                    try:
+                        n += len(G.werte_eintragen(z, [ohne], q).get("eingetragen", []))
+                    except Exception as e2:
+                        fehler.append(f"Wert {w.get('groesse')} {z}: {e2}")
     if n:
         teile.append(f"{n} Wert(e)")
     for e in a.get("neue_eintraege") or []:
@@ -235,7 +260,10 @@ def main():
     if not os.path.exists(H.DB):
         print("Gesundheitsdatenbank fehlt – übersprungen.")
         return 3
-    liste = offen(alle)
+    if "--erneut" in sys.argv:
+        liste = sys.argv[sys.argv.index("--erneut") + 1:]
+    else:
+        liste = offen(alle)
     if zeigen or not liste:
         for p in liste:
             print("  •", p)

@@ -43,11 +43,12 @@ class Befunde(unittest.TestCase):
         self.assertEqual(B.uebernehmen(p, {"relevant": False}), ("kein Gesundheitsinhalt", []))
         text, fehler = B.uebernehmen(p, {"relevant": True, "zusammenfassung": "Labor Praxis Muster", "datum": "2026-03-01",
                                          "werte": [{"zeit": "2026-03-01", "groesse": "ferritin", "wert": "45", "einheit": "µg/l", "referenz": "30-400"},
-                                                   {"groesse": "hb", "wert": "14", "einheit": "g/dl"},
+                                                   {"groesse": "hb", "wert": "14", "einheit": "g/dl", "referenz": "ab 13.5"},
+                                                   {"groesse": "ldl", "wert": "120", "einheit": "mg/dl", "referenz": "<3 Zielwert"},
                                                    {"groesse": "krea", "wert": "1,0"}],
                                          "neue_eintraege": [{"art": "untersuchung", "titel": "Blutbild", "von": "2026-03-01", "bereich": "blut"}],
                                          "aenderungen": [{"id": 999, "felder": {"status": "x"}}], "plan_erledigt": []})
-        self.assertIn("2 Wert(e)", text, fehler)             # Wert ohne eigene Zeit bekommt das Dokumentdatum
+        self.assertIn("3 Wert(e)", text, fehler)             # Wert ohne eigene Zeit bekommt das Dokumentdatum
         self.assertIn("neu: Blutbild", text)
         self.assertEqual(len(fehler), 2)                     # Wert ohne Einheit und unbekannte id: gemeldet, der Rest steht
         q = G.sql(f"SELECT pfad, geprueft FROM quellen WHERE pfad='{p}'")["zeilen"]
