@@ -1,0 +1,16 @@
+{
+  "bereich": "Wohnen",
+  "reihenfolge": 20,
+  "unter": [
+    "Wohnungen",
+    "Mietverträge",
+    "Vermieter & Verwaltungen",
+    "Wohnungssuche",
+    "Handwerker & Nebenkosten"
+  ],
+  "vertraege": {
+    "dauer": [
+      "Mietverträge"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "beschreibung": "Vorgeschlagene Unterordner je Bereich der Ablage. Eigene Bereiche bekommen nur Posteingang und Archiv.",
+  "bereiche": {
+    "personal": [
+      "01_Identity",
+      "02_Family",
+      "03_Home",
+      "04_Finance",
+      "05_Taxes",
+      "06_Insurance",
+      "07_Pension",
+      "08_Health",
+      "09_Mobility",
+      "10_Contracts",
+      "11_Authorities",
+      "12_Travel"
+    ],
+    "career": [
+      "01_Profile",
+      "02_Employment",
+      "03_Freelance",
+      "04_Applications",
+      "05_Education",
+      "07_Knowledge"
+    ]
+  }
+}

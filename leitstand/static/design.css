@@ -1,0 +1,44 @@
+/* Gemeinsame Gestaltung von Leitstand und Finanzen: Farben, Schatten, Radien, Bewegung. Nur hier ändern, beide Oberflächen lesen diese Datei
+   (Leitstand unter /design.css, Finanzen unter /static/design.css). */
+:root {
+  color-scheme: light;
+  --seite: #f5f5f7; --flaeche: #ffffff; --flaeche2: #f2f2f7; --linie: #e8e8ed; --achse: #d2d2d7; --rand: rgba(0,0,0,.06);
+  --tinte: #1d1d1f; --tinte2: #424245; --leise: #6e6e73; --akzent: #007aff; --akzent-text: #0066cc; --waschung: rgba(0,122,255,.10);
+  --glas: rgba(251,251,253,.72); --glas-rand: rgba(0,0,0,.08);
+  --t-Person: #007aff; --t-Organisation: #ff9500; --t-Vertrag: #34c759; --t-Konto: #ffcc00; --t-Objekt: #ff2d55; --t-Verfahren: #30b0c7; --t-Projekt: #5856d6;
+  --gut: #34c759; --warn: #ff9f0a; --ernst: #ff9500; --krit: #ff3b30; --gut-text: #248a3d; --krit-text: #d70015; --warn-text: #b25000;
+  --balken: #007aff; --kante: #c7c7cc;
+  --schatten: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+  --schatten-hoch: 0 2px 6px rgba(0,0,0,.06), 0 16px 40px rgba(0,0,0,.10);
+  --schatten-pop: 0 24px 80px rgba(0,0,0,.22), 0 2px 10px rgba(0,0,0,.08);
+  --verlauf: radial-gradient(1100px 420px at 8% -8%, color-mix(in srgb, var(--akzent) 9%, transparent), transparent 70%) fixed,
+    radial-gradient(900px 380px at 100% 0%, color-mix(in srgb, var(--gut) 6%, transparent), transparent 70%) fixed;
+  --pille: #ffffff; --pille-ikon: #007aff; --pille-schatten: 0 1px 2px rgba(0,0,0,.08), 0 3px 10px -2px rgba(0,0,0,.14);
+  --r: 18px; --r-klein: 12px;
+  --feder: cubic-bezier(.32,.72,0,1);
+  --sanft: cubic-bezier(.25,.1,.25,1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --seite: #000000; --flaeche: #1c1c1e; --flaeche2: #2c2c2e; --linie: #2c2c2e; --achse: #3a3a3c; --rand: rgba(255,255,255,.07);
+    --tinte: #f5f5f7; --tinte2: #d1d1d6; --leise: #98989d; --akzent: #0a84ff; --akzent-text: #4da3ff; --waschung: rgba(10,132,255,.18);
+    --glas: rgba(22,22,24,.72); --glas-rand: rgba(255,255,255,.08);
+    --t-Person: #0a84ff; --t-Organisation: #ff9f0a; --t-Vertrag: #30d158; --t-Konto: #ffd60a; --t-Objekt: #ff375f; --t-Verfahren: #40c8e0; --t-Projekt: #5e5ce6;
+    --gut: #30d158; --warn: #ff9f0a; --ernst: #ff9f0a; --krit: #ff453a; --gut-text: #30d158; --krit-text: #ff6961; --warn-text: #ffd60a;
+    --pille: #636366; --pille-ikon: #f5f5f7; --balken: #0a84ff; --kante: #48484a;
+    --schatten: 0 0 0 1px rgba(255,255,255,.04); --schatten-hoch: 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px rgba(0,0,0,.5);
+    --schatten-pop: 0 0 0 1px rgba(255,255,255,.1), 0 30px 90px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --seite: #000000; --flaeche: #1c1c1e; --flaeche2: #2c2c2e; --linie: #2c2c2e; --achse: #3a3a3c; --rand: rgba(255,255,255,.07);
+  --tinte: #f5f5f7; --tinte2: #d1d1d6; --leise: #98989d; --akzent: #0a84ff; --akzent-text: #4da3ff; --waschung: rgba(10,132,255,.18);
+  --glas: rgba(22,22,24,.72); --glas-rand: rgba(255,255,255,.08);
+  --t-Person: #0a84ff; --t-Organisation: #ff9f0a; --t-Vertrag: #30d158; --t-Konto: #ffd60a; --t-Objekt: #ff375f; --t-Verfahren: #40c8e0; --t-Projekt: #5e5ce6;
+  --gut: #30d158; --warn: #ff9f0a; --ernst: #ff9f0a; --krit: #ff453a; --gut-text: #30d158; --krit-text: #ff6961; --warn-text: #ffd60a;
+  --pille: #636366; --pille-ikon: #f5f5f7; --balken: #0a84ff; --kante: #48484a;
+  --schatten: 0 0 0 1px rgba(255,255,255,.04); --schatten-hoch: 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px rgba(0,0,0,.5);
+  --schatten-pop: 0 0 0 1px rgba(255,255,255,.1), 0 30px 90px rgba(0,0,0,.7);
+}

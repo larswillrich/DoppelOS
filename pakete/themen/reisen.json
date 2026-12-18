@@ -1,0 +1,21 @@
+{
+  "bereich": "Reisen & Freizeit",
+  "reihenfolge": 90,
+  "unter": [
+    "Reisen & Unterkünfte",
+    "Buchungsportale",
+    "Flüge & Bahn",
+    "Mietwagen & Fahrdienste",
+    "Restaurants & Ausgehen",
+    "Hobbys & Vereine"
+  ],
+  "vertraege": {
+    "einmalig": [
+      "Buchungsportale",
+      "Flüge & Bahn",
+      "Mietwagen & Fahrdienste",
+      "Reisen & Unterkünfte",
+      "Restaurants & Ausgehen"
+    ]
+  }
+}

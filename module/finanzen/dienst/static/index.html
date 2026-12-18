@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accounts · Finances</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <script src="/static/region.js"></script>
+  <script src="/static/sprache-de.js"></script>
+  <script src="/static/sprache.js"></script>
+  <script src="/static/nav.js?v=5"></script>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+<script defer src="/static/aktualisierung.js"></script>
+</head>
+<body>
+  <nav class="appnav" id="appnav"></nav>
+  <header class="pagehead">
+    <div>
+      <h1>Accounts</h1>
+      <p class="muted" id="lastSync">Not synced yet</p>
+    </div>
+    <div class="pageactions">
+      <button class="btn primary" id="syncBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>Sync all</button>
+      <div class="more">
+        <button class="iconbtn morebtn" type="button" aria-haspopup="menu" aria-expanded="false" title="More" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg></button>
+        <div class="menu" role="menu" hidden>
+          <label role="menuitem" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 15.5v2a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg><span>Import files<small>camt.053, CSV, PDF</small></span>
+            <input type="file" id="fileInput" multiple accept=".xml,.zip,.csv,.pdf" hidden /></label>
+          <a role="menuitem" id="connectBank" href="/api/connect/enablebanking/start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><span id="connectName">Connect bank</span><small>Bank login via Enable Banking</small></span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <section class="card connectbox" id="connectBox" hidden>
+    <h2>Finish the bank connection</h2>
+    <p class="muted">Log in at your bank in the new tab. If you end up on an error page afterwards
+      (“can't connect”, https://localhost…), copy the whole address from that tab and paste it here.</p>
+    <div class="row">
+      <input type="text" id="connectUrl" placeholder="https://localhost:8000/api/connect/enablebanking/callback?code=…" />
+      <button class="btn primary" id="connectSend">Connect</button>
+      <button class="btn ghost" id="connectCancel">Cancel</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="tiles-bar">
+      <span class="muted" id="selCount"></span>
+      <button class="link" id="selAll">All on</button>
+      <button class="link" id="selNone">All off</button>
+    </div>
+    <section class="tiles" id="tiles"></section>
+
+    <section class="filters">
+      <select id="fCurrency" title="Currency for the monthly chart"></select>
+      <input type="date" id="fFrom" />
+      <input type="date" id="fTo" />
+      <div class="ranges">
+        <button data-range="3">3M</button><button data-range="12">12M</button>
+        <button data-range="ytd">YTD</button><button data-range="all" class="on">All</button>
+      </div>
+      <input type="search" id="fSearch" placeholder="Search counterparty, text, reference…" />
+    </section>
+
+    <section class="charts">
+      <figure class="card">
+        <figcaption>Money in vs. out per month <span class="muted" id="monthlyCcy"></span></figcaption>
+        <div class="legend">
+          <span><i class="sw s1"></i>In</span><span><i class="sw s2"></i>Out</span><span><i class="sw s3"></i>Saved</span>
+          <label class="check" title="Moves between your own accounts/pockets, currency exchanges and family transfers">
+            <input type="checkbox" id="fTransfers" /> incl. own transfers
+          </label>
+        </div>
+        <div class="chartbox"><canvas id="monthlyChart"></canvas></div>
+      </figure>
+      <figure class="card">
+        <figcaption>Balance history <span class="muted" id="balanceCcy"></span> <span class="muted">· total of the accounts switched on</span></figcaption>
+        <div class="legend" id="balanceLegend"></div>
+        <div class="chartbox"><canvas id="balanceChart"></canvas></div>
+      </figure>
+    </section>
+
+    <section class="card">
+      <div class="tablehead">
+        <h2>Transactions</h2>
+        <span class="muted" id="txCount"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Account</th><th>Counterparty</th><th>Description</th><th class="num">Amount</th>
+          </tr></thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+      <button class="btn ghost" id="moreBtn" hidden>Load more</button>
+    </section>
+
+    <section class="empty card" id="empty" hidden>
+      <h2>No data yet</h2>
+      <p>Drop bank statements as <b>camt.053</b> (.xml / .zip), Revolut <b>CSV</b> or UBS PDF into
+        <code id="inboxPath">data/inbox</code> and click <b>Sync all</b> — or use <b>Import files</b>.
+        Connect your bank once to fetch it automatically from then on.</p>
+    </section>
+  </main>
+
+  <script>seiteUebersetzen();</script>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>

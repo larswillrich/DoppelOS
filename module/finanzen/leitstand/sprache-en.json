@@ -1,0 +1,11 @@
+{
+ "Ausgaben": "Spending",
+ "Vermögen": "Wealth",
+ "Gehalt": "Salary",
+ "Finanzen werden geladen …": "Loading finances …",
+ "Die Finanzen antworten gerade nicht.": "Finances are not responding right now.",
+ "Nochmals versuchen": "Try again",
+ "Diesen Bereich der Finanzen gibt es nicht.": "This finance section does not exist.",
+ "Konten": "Accounts",
+ "Schritt „Finanzen“ einschalten und „Fehlendes anlegen“, dann den Bankzugang in module/finanzen/dienst/.env eintragen": "Switch on “Sync finances” and “Create what is missing”, then enter the bank access in module/finanzen/dienst/.env"
+}

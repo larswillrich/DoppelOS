@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wealth · Finances</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <script src="/static/region.js"></script>
+  <script src="/static/sprache-de.js"></script>
+  <script src="/static/sprache.js"></script>
+  <script src="/static/nav.js?v=5"></script>
+  <link rel="stylesheet" href="/static/plan.css?v=5" />
+  <link rel="stylesheet" href="/static/wealth.css?v=5" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
+<script defer src="/static/aktualisierung.js"></script>
+</head>
+<body>
+  <nav class="appnav" id="appnav"></nav>
+  <header class="pagehead">
+    <div>
+      <h1>Wealth</h1>
+      <p class="muted" id="subtitle">Loading…</p>
+    </div>
+    <div class="pageactions">
+      <div class="more">
+        <button class="iconbtn morebtn" type="button" aria-haspopup="menu" aria-expanded="false" title="More" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg></button>
+        <div class="menu" role="menu" hidden>
+          <button role="menuitem" type="button" id="layoutReset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="16" height="7" rx="1.8"/></svg><span>Reset layout<small>Original order and sizes of the tiles</small></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+
+  <main class="fm wl" data-layout="wealth">
+    <section class="pane bare" data-pane="kpis" data-title="Key figures"><div class="kpis5" id="kpis"></div></section>
+
+    <section class="card pane half" data-pane="alloc" data-title="Where your wealth is">
+      <div class="cardhead"><div><h2>Where your wealth is</h2>
+        <p class="muted">Hover a part for its positions, click it to focus the page on it.</p></div>
+        <button class="chip" id="clearFocus" hidden></button></div>
+      <div class="allocwrap">
+        <div class="donutbox"><canvas id="donut"></canvas><div class="center" id="donutCenter"></div></div>
+        <ul class="alloclist" id="alloclist"></ul>
+      </div>
+    </section>
+
+    <section class="card pane half" data-pane="history" data-title="Net worth over time">
+      <div class="cardhead"><div><h2>Net worth over time</h2>
+        <p class="muted">Month ends · ≈ = month contains estimates (purchases at cost). Click a legend entry to hide it.</p></div>
+        <div class="seg" id="range"><button data-r="6">6M</button><button data-r="12" class="on">12M</button><button data-r="60">5Y</button><button data-r="0">All</button></div></div>
+      <div class="histhead" id="histhead"></div>
+      <div class="chartbox wh"><canvas id="history"></canvas></div>
+    </section>
+
+    <section class="card pane" data-pane="avail" data-title="How available is your money">
+      <div class="cardhead"><div><h2>How available is your money</h2>
+        <p class="muted">From “spend today” to “not yours”. Hover a part for what is in it.</p></div></div>
+      <div class="availbar" id="availbar"></div>
+      <div class="availlegend" id="availlegend"></div>
+    </section>
+
+    <section class="card pane" data-pane="positions" data-title="Positions">
+      <div class="cardhead"><div><h2>Positions</h2>
+        <p class="muted">Click a row for details and to enter a new value. Click a group to fold it.</p></div>
+        <span class="muted" id="freshNote"></span></div>
+      <div class="tablewrap"><table class="positions" id="positions"></table></div>
+    </section>
+
+    <section class="card pane" data-pane="add" data-title="Add a position">
+      <details class="addasset">
+        <summary><h2>Add a position</h2><span class="muted">another depot, a crypto wallet, a loan …</span></summary>
+        <form id="addForm" class="addform">
+          <label>Kind <select name="kind">
+            <option value="securities">Securities</option><option value="crypto">Crypto</option>
+            <option value="pension3a">Pillar 3a</option><option value="pension2">Pension fund (BVG)</option><option value="cash">Other cash</option>
+            <option value="deposit">Deposit</option><option value="loan">Debt</option></select></label>
+          <label>Name <input name="name" required placeholder="e.g. Ledger wallet" /></label>
+          <label>Institution <input name="institution" /></label>
+          <label>Currency <select name="currency"><option>CHF</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+          <label title="Part that is economically yours, e.g. 50 if someone else repays half">Your share % <input name="share" type="number" value="100" min="0" max="100" /></label>
+          <label title="What you paid in, to show gain / loss (optional)">Invested <input name="invested" type="number" step="0.01" placeholder="optional" /></label>
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+      </details>
+    </section>
+  </main>
+  <script>seiteUebersetzen();</script>
+  <script src="/static/layout.js?v=5"></script>
+  <script src="/static/wealth.js?v=5"></script>
+</body>
+</html>

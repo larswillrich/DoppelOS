@@ -1,0 +1,12 @@
+[project]
+name = "doppelos"
+version = "0.1.0"
+description = "Ablage, Wissensdatenbank, Knowledge Graph und Leitstand über den Google-Drive-Ordner"
+requires-python = ">=3.12"
+# Läuft in ~/.local/share/wissen/venv (Python 3.13). Direkt importiert werden nur diese Pakete.
+dependencies = [
+    "mcp>=2.3.0",
+    "sqlite-vec>=0.1.9",
+    "pyyaml>=6.0",
+    "olefile>=0.46",
+]

@@ -1,0 +1,55 @@
+{
+  "id": "gesundheit",
+  "name": "Gesundheit",
+  "name_en": "Health",
+  "beschreibung": "Messwerte, Diagnosen, Medikamente, Untersuchungen und Gesundheitsplan. Eigene lokale Datenbank, verschlüsselt gesichert.",
+  "standard": true,
+  "reihenfolge": 20,
+  "haken": "haken.py",
+  "mcp": [
+    {
+      "name": "gesundheit",
+      "skript": "gesundheit_mcp.py",
+      "zweck": "Messwerte, Diagnosen und Gesundheitsplan"
+    }
+  ],
+  "leitstand": {
+    "seiten": [
+      {
+        "route": "gesundheit",
+        "titel": "Gesundheit",
+        "ikon": "herz",
+        "beschreibung": "Messwerte, Diagnosen, Medikamente und Untersuchungen",
+        "skript": "leitstand/gesundheitseite.js"
+      }
+    ],
+    "css": [
+      "leitstand/gesundheit.css",
+      "leitstand/gesundheit-plan.css",
+      "leitstand/gesundheit-signale.css"
+    ],
+    "sprache_en": "leitstand/sprache-en.json"
+  },
+  "menueleiste": {
+    "titel": "Gesundheit",
+    "titel_en": "Health",
+    "symbol": "heart.text.square.fill",
+    "ziel": "#/gesundheit",
+    "hilfe": "Gesundheitszwilling öffnen: Messwerte, Diagnosen, Medikamente, Untersuchungen",
+    "hilfe_en": "Open health twin: readings, diagnoses, medication, examinations"
+  },
+  "sicherung": {
+    "name": "Gesundheit",
+    "wenn": "~/.local/share/gesundheit/gesundheit.sqlite",
+    "befehl": [
+      "{kern_python}",
+      "{modul}/gesundheit.py",
+      "--sichern"
+    ]
+  },
+  "tests": "tests",
+  "en": {
+    "name": "Health",
+    "beschreibung": "Readings, diagnoses, medication, examinations and a health plan. Its own local database, backed up encrypted."
+  }
+}

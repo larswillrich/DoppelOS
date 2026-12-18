@@ -1,0 +1,74 @@
+{
+  "id": "finanzen",
+  "name": "Finanzen",
+  "name_en": "Finances",
+  "beschreibung": "Konten, Ausgaben, Monatsplan, Vermögen und Gehalt. Eigener lokaler Dienst mit Bankanschlüssen (camt.053, UBS-PDF, Revolut-CSV, Enable Banking).",
+  "standard": true,
+  "reihenfolge": 10,
+  "haken": "haken.py",
+  "mcp": [
+    {
+      "name": "finanzen",
+      "skript": "dienst/app/mcp_server.py",
+      "python": "dienst/.venv/bin/python",
+      "zweck": "Konten, Ausgaben und Monatsplan"
+    }
+  ],
+  "dienste": [
+    {
+      "name": "finanzen",
+      "ordner": "dienst",
+      "venv": "dienst",
+      "pruefen": "http://127.0.0.1:8000/plan",
+      "befehl": [
+        "{venv}",
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ]
+    }
+  ],
+  "leitstand": {
+    "seiten": [
+      {
+        "route": "finanzen",
+        "titel": "Finanzen",
+        "ikon": "geld",
+        "beschreibung": "Plan, Konten, Ausgaben, Vermögen und Gehalt",
+        "skript": "leitstand/finanzseite.js"
+      }
+    ],
+    "sprache_en": "leitstand/sprache-en.json"
+  },
+  "menueleiste": {
+    "titel": "Finanzen",
+    "titel_en": "Finances",
+    "symbol": "chart.pie.fill",
+    "ziel": "#/finanzen",
+    "hilfe": "Finanzen im Leitstand öffnen: Plan, Konten, Ausgaben, Vermögen, Gehalt",
+    "hilfe_en": "Open finances: plan, accounts, spending, assets, salary"
+  },
+  "ablauf": {
+    "abruf": "ablauf/abruf.sh"
+  },
+  "sicherung": {
+    "name": "Finanzen",
+    "wenn": "~/.local/share/PersonalAccountManager/finance.db",
+    "befehl": [
+      "{modul}/ablauf/sicherung.sh"
+    ]
+  },
+  "eigene_dateien": [
+    "~/.local/share/PersonalAccountManager/merchant_rules.json",
+    "~/.local/share/PersonalAccountManager/payslip_layouts"
+  ],
+  "tests": "tests",
+  "en": {
+    "name": "Finances",
+    "beschreibung": "Accounts, spending, monthly plan, assets and salary. Its own local service with bank connections (camt.053, UBS PDF, Revolut CSV, Enable Banking)."
+  }
+}

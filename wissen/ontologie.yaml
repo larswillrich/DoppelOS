@@ -1,0 +1,314 @@
+# Ontologie des Wissenssystems 
+#
+# Trennung: Diese Datei beschreibt, WAS es geben kann (Klassen, Beziehungen mit erlaubten Typen, Eigenschaften und Regeln).
+# Der Knowledge Graph (g_entities, g_relations, attrs in der SQLite-Datenbank) enthält die konkreten Fälle. Hier steht nichts
+# Persönliches – nur Schema.
+#
+# Prüfen, wie gut der bestehende Graph passt:  ~/.local/share/wissen/venv/bin/python wissen/ontologie.py
+# Genutzt von pruefung.py für jede neue Extraktion (Nummern, Beziehungen, Feldnamen). Leitstand und MCP nutzen sie noch nicht.
+#
+# Aufbau
+#   klassen        7 Grundtypen (= graph.TYPEN) mit Unterklassen. Eine Unterklasse wird erkannt über Lebensbereich
+#                  (g_kategorien, «Bereich/Unterbereich» oder «Bereich/*»), Rolle (g_persona), Vertragsart (zeit.vertragsart)
+#                  oder Namensmuster; die erste passende in der Reihenfolge gilt.
+#   beziehungen    das feste Vokabular aus graph.REL_TYPEN mit erlaubten Typen (von → nach), Umkehrung, Symmetrie,
+#                  Familie (Gruppierung im Leitstand) und ob gueltig_von/bis Sinn ergibt.
+#   eigenschaften  Kern-Eigenschaften mit Synonymen (Muster über die frei benannten Attribute), Art des Werts, zu welchen
+#                  Klassen sie gehören, ob sie eine Stelle brauchen (Nummer einer Person BEI einer Organisation) und wie
+#                  wichtig sie in der Anzeige sind (0–8).
+#   regeln         Aussagen, die sich prüfen lassen.
+
+version: 0.1
+
+klassen:
+  Person:
+    beschreibung: Mensch – Haushalt, Familie, Kontakte, Fachpersonen
+    unterklassen:
+      Haushalt:            {beschreibung: Hauptperson und engste Familie (graph.familie), erkennen: {haushalt: true}}
+      Familie:             {erkennen: {bereich: ["Familie & Freunde/Familie"]}}
+      Kontakt_privat:      {erkennen: {bereich: ["Familie & Freunde/Freunde & Bekannte"], rolle: [privater Kontakt]}}
+      Fachperson:          {beschreibung: Ärztin, Anwalt, Notarin, Berater,
+                            erkennen: {bereich: ["Gesundheit/*", "Behörden & Recht/Anwälte & Notare"]}}
+      Vermieter_Verwaltung: {erkennen: {bereich: ["Wohnen/Vermieter & Verwaltungen", "Wohnen/Mietverträge"]}}
+      Kontakt_beruflich:   {erkennen: {bereich: ["Arbeit & Karriere/*", "Eigene Unternehmen/*"],
+                                       rolle: [beruflicher Kontakt, Ansprechperson, Personalvermittler]}}
+      Gast:                {beschreibung: Gast oder Anfrage der Ferienwohnung, erkennen: {bereich: ["Immobilienbesitz/Ferienwohnungen"]}}
+      Behoerdenperson:     {erkennen: {bereich: ["Behörden & Recht/*", "Steuern/*"]}}
+
+  Organisation:
+    beschreibung: Firma, Behörde, Verein, Hochschule
+    unterklassen:
+      Arbeitgeber:         {erkennen: {bereich: ["Arbeit & Karriere/Arbeitgeber"], rolle: [Arbeitgeber]}}
+      Personalvermittler:  {erkennen: {bereich: ["Arbeit & Karriere/Personalvermittler"], rolle: [Personalvermittler, Vermittler]}}
+      Kunde_Arbeitgeber:   {beschreibung: Kunde oder Projektpartner im Beruf,
+                            erkennen: {bereich: ["Arbeit & Karriere/Projekte & Kunden", "Arbeit & Karriere/Bewerbungen"]}}
+      Versicherer:         {erkennen: {bereich: ["Versicherungen/*"], rolle: [Versicherung, Krankenkasse]}}
+      Bank:                {erkennen: {bereich: ["Finanzen/Banken", "Finanzen/*"], rolle: [Bank]}}
+      Steuerbehoerde:      {erkennen: {bereich: ["Steuern/*"], rolle: [Steuerbehörde]}}
+      Gericht:             {erkennen: {bereich: ["Behörden & Recht/Gerichte & Verfahren"]}}
+      Behoerde:            {erkennen: {bereich: ["Behörden & Recht/*"], rolle: [Behörde]}}
+      Bildungseinrichtung: {erkennen: {bereich: ["Bildung/*"]}}
+      Gesundheit:          {beschreibung: Praxis, Klinik, Labor, erkennen: {bereich: ["Gesundheit/*"], rolle: [Arztpraxis]}}
+      Vermieter_Verwaltung: {erkennen: {bereich: ["Wohnen/Vermieter & Verwaltungen", "Wohnen/Mietverträge"]}}
+      Handwerk_Versorger:  {erkennen: {bereich: ["Wohnen/Handwerker & Nebenkosten"]}}
+      Telekom_Abo:         {erkennen: {bereich: ["Einkaufen & Dienste/Telekom & Abos"]}}
+      Haendler_Dienstleister: {erkennen: {bereich: ["Einkaufen & Dienste/*"], rolle: [Händler, Dienstleister, Anbieter]}}
+      Reise_Freizeit:      {erkennen: {bereich: ["Reisen & Freizeit/*"]}}
+      Mobilitaet:          {beschreibung: Garage, Autohaus, Verkehrsamt, Vermietung, erkennen: {bereich: ["Mobilität/*"]}}
+      Eigene_Firma:        {erkennen: {bereich: ["Eigene Unternehmen/*"]}}
+      Immobilien:          {erkennen: {bereich: ["Immobilienbesitz/*"]}}
+
+  Vertrag:
+    beschreibung: Vereinbarung mit Laufzeit oder einmalige Abmachung (Art in g_zeit.art, siehe zeit.vertragsart)
+    unterklassen:
+      Angebot:             {beschreibung: Offerte, Antrag, Bewerbung – nicht abgeschlossen, erkennen: {vertragsart: [angebot]}}
+      Bedingungen:         {beschreibung: AGB, Reglement – ohne eigene Laufzeit, erkennen: {vertragsart: [bedingungen]}}
+      Mietvertrag:         {erkennen: {bereich: ["Wohnen/Mietverträge"], rolle: [Mietvertrag], name: '(unter)?miet(vertrag|verhältnis)'}}
+      Arbeitsvertrag:      {erkennen: {bereich: ["Arbeit & Karriere/Arbeitgeber"], rolle: [Arbeitsvertrag], name: 'arbeitsvertrag|anstellung'}}
+      Versicherungsvertrag: {erkennen: {bereich: ["Versicherungen/*"], rolle: [Versicherungsvertrag, Zusatzversicherung, Versicherung],
+                                        name: 'versicherung|police|schutzbrief'}}
+      Kredit_Leasing:      {erkennen: {bereich: ["Finanzen/Kredite", "Mobilität/Kauf & Leasing", "Immobilienbesitz/Finanzierung & Grundbuch"],
+                                       name: 'kredit|darlehen|hypothek|leasing'}}
+      Konto_Depot:         {erkennen: {bereich: ["Finanzen/Bankkonten", "Finanzen/Geldanlage", "Finanzen/Vorsorge & Säule 3a", "Finanzen/Kreditkarten"]}}
+      Abo:                 {erkennen: {bereich: ["Einkaufen & Dienste/Telekom & Abos"], rolle: [Abo], name: '\babo\b|abonnement|mitgliedschaft'}}
+      Versorgung:          {beschreibung: Strom, Wasser, Internet am Wohnort, erkennen: {name: 'strom|wasser|gas\b|internet|festnetz'}}
+      Projektvertrag:      {erkennen: {bereich: ["Arbeit & Karriere/Projekte & Kunden", "Eigene Unternehmen/*"],
+                                       name: '\bsow\b|rahmenvertrag|dienstleistungsvertrag|verlagsvertrag|autorenvertrag'}}
+      Buchung_Kauf:        {beschreibung: einmalig – Reise, Kauf, Auftrag, Bußgeld, erkennen: {vertragsart: [einmalig]}}
+
+  Konto:
+    beschreibung: Konto, Karte, Depot, Vorsorge- oder Kautionskonto, Kundenkonto
+    unterklassen:
+      Kautionskonto:       {erkennen: {name: 'kaution|mietzinsdepot|mieterspar'}}
+      Vorsorgekonto:       {erkennen: {bereich: ["Finanzen/Vorsorge & Säule 3a"], name: '3a|freizügig|pensionskasse|vorsorge'}}
+      Kreditkarte:         {erkennen: {bereich: ["Finanzen/Kreditkarten"], name: 'kreditkarte|visa|mastercard|amex'}}
+      Depot:               {erkennen: {bereich: ["Finanzen/Geldanlage"], name: 'depot|wertschriften|krypto'}}
+      Bankkonto:           {erkennen: {bereich: ["Finanzen/Bankkonten", "Finanzen/*"]}}
+      Kundenkonto:         {beschreibung: Konto bei einem Dienst (Shop, Plattform), erkennen: {bereich: ["Einkaufen & Dienste/*"]}}
+
+  Objekt:
+    beschreibung: Sache mit Bestand – Wohnung, Immobilie, Fahrzeug, Gerät
+    unterklassen:
+      Inserat:             {beschreibung: Wohnung aus der Suche (nicht bewohnt), erkennen: {bereich: ["Wohnen/Wohnungssuche"]}}
+      Wohnung:             {erkennen: {bereich: ["Wohnen/Wohnungen"], rolle: [Wohnung]}}
+      Immobilie:           {erkennen: {bereich: ["Immobilienbesitz/*"]}}
+      Fahrzeug:            {erkennen: {bereich: ["Mobilität/*"], rolle: [Fahrzeug]}}
+      Sache:               {beschreibung: Gerät, Möbel, Ware, erkennen: {bereich: ["Einkaufen & Dienste/*"]}}
+
+  Verfahren:
+    beschreibung: Vorgang bei Amt, Gericht oder Versicherung mit Aktenzeichen
+    unterklassen:
+      Steuerverfahren:     {erkennen: {bereich: ["Steuern/*"], rolle: [Steuerverfahren]}}
+      Gerichtsverfahren:   {erkennen: {bereich: ["Behörden & Recht/Gerichte & Verfahren"], name: 'scheidung|klage|gericht'}}
+      Strafverfahren:      {erkennen: {bereich: ["Behörden & Recht/Polizei & Ermittlungen"]}}
+      Bussgeld:            {erkennen: {bereich: ["Mobilität/Verkehr & Bußgelder"]}}
+      Versicherungsfall:   {erkennen: {bereich: ["Versicherungen/*"], name: 'schaden|leistungsfall|fall\b'}}
+      Antrag_Bewilligung:  {erkennen: {bereich: ["Behörden & Recht/Ämter & Gemeinden"], rolle: [Antrag]}}
+
+  Projekt:
+    beschreibung: Vorhaben mit Ziel und Zeitraum – beruflich, Studium, Buch, eigene Firma
+    unterklassen:
+      Bewerbung:           {erkennen: {bereich: ["Arbeit & Karriere/Bewerbungen"], rolle: [Bewerbung]}}
+      Kundenprojekt:       {erkennen: {bereich: ["Arbeit & Karriere/Projekte & Kunden"], rolle: [Projekt]}}
+      Buchprojekt:         {erkennen: {name: '\bbuch\b|manuskript|kapitel|isbn'}}
+      Studium_Weiterbildung: {erkennen: {bereich: ["Bildung/*"]}}
+      Unternehmen:         {erkennen: {bereich: ["Eigene Unternehmen/*"]}}
+      Privatprojekt:       {erkennen: {bereich: ["Immobilienbesitz/*", "Wohnen/*", "Reisen & Freizeit/*", "Gesundheit/*"]}}
+
+# Erlaubte Typen: Grundklassen (oder «alle»). gleiche_klasse: Quelle und Ziel derselben Grundklasse.
+# umkehrung: wie die Beziehung von der anderen Seite heißt (Anzeige); symmetrisch: gilt in beide Richtungen.
+beziehungen:
+  # Familie
+  verheiratet_mit:     {von: [Person], nach: [Person], symmetrisch: true, familie: Familie, zeitlich: true}
+  verlobt_mit:         {von: [Person], nach: [Person], symmetrisch: true, familie: Familie, zeitlich: true}
+  partner_von:         {von: [Person, Organisation], nach: [Person, Organisation], gleiche_klasse: true, symmetrisch: true, familie: Familie, zeitlich: true}
+  kind_von:            {von: [Person], nach: [Person], umkehrung: elternteil_von, familie: Familie}
+  geschwister_von:     {von: [Person], nach: [Person], symmetrisch: true, familie: Familie}
+  # Karriere und Bildung
+  arbeitet_bei:        {von: [Person], nach: [Organisation], umkehrung: beschaeftigt, familie: Karriere, zeitlich: true}
+  bewirbt_sich_bei:    {von: [Person], nach: [Organisation, Projekt, Objekt], familie: Karriere}
+  studiert_an:         {von: [Person], nach: [Organisation, Projekt], familie: Bildung, zeitlich: true}
+  leitet:              {von: [Person], nach: [Organisation, Projekt], familie: Karriere, zeitlich: true}
+  autor_von:           {von: [Person, Organisation], nach: [Projekt], umkehrung: verfasst_von, familie: Karriere}
+  verlegt:             {von: [Organisation], nach: [Projekt], umkehrung: verlegt_von, familie: Karriere}
+  vermittelt:          {von: [Organisation, Person], nach: [Vertrag, Objekt, Person, Organisation, Projekt, Verfahren], familie: Karriere}
+  betreut:             {von: [Person, Organisation], nach: [Person, Organisation, Projekt, Objekt, Vertrag, Konto, Verfahren], familie: Karriere}
+  interessiert_an:     {von: [Person, Organisation], nach: [Objekt, Vertrag, Organisation, Projekt], familie: Karriere}
+  # Verträge und Kunden
+  vertragspartner_von: {von: [Person, Organisation], nach: [Vertrag], umkehrung: partei, familie: Verträge & Kunden, zeitlich: true}
+  kunde_von:           {von: [Person, Organisation], nach: [Organisation, Person], umkehrung: hat_kunde, familie: Verträge & Kunden, zeitlich: true}
+  kuendigt:            {von: [Person, Organisation], nach: [Vertrag, Organisation], familie: Verträge & Kunden}
+  bietet_an:           {von: [Organisation, Person], nach: [Vertrag, Projekt, Objekt, Person, Organisation], familie: Verträge & Kunden}
+  betreibt:            {von: [Organisation, Person], nach: [Organisation, Objekt, Projekt], familie: Verträge & Kunden, zeitlich: true}
+  beauftragt:          {von: [Person, Organisation], nach: [Organisation, Person, Projekt], familie: Verträge & Kunden}
+  erbringt_leistung_fuer: {von: [Organisation, Person], nach: [Person, Organisation, Objekt, Vertrag, Projekt], familie: Verträge & Kunden}
+  bucht:               {von: [Person, Organisation], nach: [Organisation, Vertrag, Objekt], familie: Verträge & Kunden}
+  nutzt:               {von: [Person, Organisation], nach: [Organisation, Projekt, Objekt, Konto, Vertrag], familie: Verträge & Kunden, zeitlich: true}
+  mitglied_bei:        {von: [Person, Organisation], nach: [Organisation], familie: Verträge & Kunden, zeitlich: true}
+  # Versicherung, Gesundheit
+  versichert_bei:      {von: [Person, Objekt, Vertrag], nach: [Organisation], familie: Versicherung, zeitlich: true}
+  patient_bei:         {von: [Person], nach: [Organisation, Person], familie: Gesundheit}
+  # Wohnen und Besitz
+  mietet:              {von: [Person, Organisation], nach: [Objekt, Vertrag], familie: Wohnen, zeitlich: true}
+  vermietet:           {von: [Person, Organisation], nach: [Objekt, Vertrag, Person], familie: Wohnen, zeitlich: true}
+  wohnt_in:            {von: [Person], nach: [Objekt], familie: Wohnen, zeitlich: true}
+  inseriert_bei:       {von: [Organisation, Person, Objekt], nach: [Organisation], familie: Wohnen}
+  verwaltet:           {von: [Organisation, Person], nach: [Objekt, Vertrag, Konto, Verfahren], familie: Wohnen, zeitlich: true}
+  besitzt:             {von: [Person, Organisation], nach: [Objekt, Konto, Vertrag, Organisation], umkehrung: gehoert, familie: Besitz, zeitlich: true}
+  teil_von:            {von: alle, nach: alle, gleiche_klasse: true, familie: Besitz}
+  ersetzt:             {von: alle, nach: alle, gleiche_klasse: true, umkehrung: ersetzt_durch, familie: Besitz}
+  # Finanzen
+  schuldet:            {von: [Person, Organisation], nach: [Organisation, Person, Vertrag], umkehrung: glaeubiger_von, familie: Finanzen}
+  zahlt_an:            {von: [Person, Organisation, Konto], nach: [Organisation, Person, Konto, Vertrag], familie: Finanzen}
+  stellt_rechnung_an:  {von: [Organisation, Person], nach: [Person, Organisation], familie: Finanzen}
+  gefuehrt_bei:        {von: [Konto, Vertrag], nach: [Organisation], umkehrung: fuehrt, familie: Finanzen, zeitlich: true}
+  finanziert:          {von: [Organisation, Person], nach: [Vertrag, Objekt, Projekt, Person, Verfahren], familie: Finanzen}
+  # Recht und Behörden
+  beantragt:           {von: [Person, Organisation], nach: [Verfahren, Organisation, Vertrag], familie: Recht & Behörden}
+  beteiligt_an:        {von: [Person, Organisation], nach: [Projekt, Verfahren, Vertrag], familie: Recht & Behörden}
+  bearbeitet:          {von: [Organisation, Person], nach: [Verfahren, Projekt, Vertrag, Objekt], familie: Recht & Behörden}
+  veranlagt:           {von: [Organisation], nach: [Person, Organisation, Objekt, Verfahren], familie: Recht & Behörden}
+  stellt_aus:          {von: [Organisation, Person], nach: [Person, Vertrag, Verfahren, Objekt, Konto], familie: Recht & Behörden}
+  vertritt:            {von: [Person, Organisation], nach: [Person, Organisation], familie: Recht & Behörden}
+  # Allgemein (bewusst ohne Einschränkung)
+  kontaktiert:         {von: [Person, Organisation, Verfahren], nach: [Person, Organisation], familie: Kommunikation}
+  betrifft:            {von: alle, nach: alle, familie: Allgemein}
+  bezug:               {von: alle, nach: alle, familie: Allgemein}
+
+# Passen die Typen in keiner Richtung, gilt oft eindeutig eine andere Beziehung (gemessen an einem Graph):
+# [gemeldeter Typ, von, nach, richtiger Typ, umdrehen]. Was hier fehlt, wird «bezug» mit dem gemeldeten Typ in details.
+ersatz:
+  - [vertragspartner_von, Person, Konto, besitzt, false]
+  - [vertragspartner_von, Organisation, Konto, gefuehrt_bei, true]
+  - [vertragspartner_von, Konto, Organisation, gefuehrt_bei, false]
+  - [betreibt, Organisation, Konto, gefuehrt_bei, true]
+  - [betreibt, Organisation, Verfahren, bearbeitet, false]
+  - [betreibt, Organisation, Vertrag, vertragspartner_von, false]
+  - [betreibt, Person, Vertrag, vertragspartner_von, false]
+  - [kunde_von, Person, Vertrag, vertragspartner_von, false]
+  - [kunde_von, Organisation, Vertrag, vertragspartner_von, false]
+  - [kunde_von, Vertrag, Organisation, vertragspartner_von, true]
+  - [kunde_von, Konto, Organisation, gefuehrt_bei, false]
+  - [arbeitet_bei, Vertrag, Organisation, vertragspartner_von, true]
+  - [versichert_bei, Person, Vertrag, beteiligt_an, false]
+  - [versichert_bei, Vertrag, Objekt, betrifft, false]
+  - [gefuehrt_bei, Person, Organisation, kunde_von, false]
+  - [mietet, Person, Person, kunde_von, false]
+  - [mietet, Person, Organisation, kunde_von, false]
+  - [mietet, Organisation, Person, kunde_von, false]
+  - [mietet, Organisation, Organisation, kunde_von, false]
+  - [bearbeitet, Organisation, Person, betreut, false]
+  - [bearbeitet, Person, Person, betreut, false]
+
+# art: kennung | datum | betrag | dauer | text | adresse | kontakt | prozent
+# stelle: true = Nummer/Angabe einer Person BEI einer Organisation (Kundennummer bei der Krankenkasse) – ohne Stelle sinnlos.
+# funktional: true = je Eintrag nur ein gültiger Wert (neuester gilt). einmalig: Beleg eines einzelnen Vorgangs.
+# wichtig: Rang in der Anzeige (8 = Grunddaten … 0 = Nebensache).
+eigenschaften:
+  # Person – Grunddaten
+  geburtsdatum:      {muster: 'geburtsdatum|geboren|\bgeb\.|date of birth|birth ?date', klassen: [Person], art: datum, funktional: true, wichtig: 8}
+  geburtsort:        {muster: 'geburtsort|place of birth', klassen: [Person], art: text, funktional: true, wichtig: 5}
+  nationalitaet:     {muster: 'nationalit|staatsangeh|citizenship|heimatort', klassen: [Person], art: text, wichtig: 8}
+  zivilstand:        {muster: 'zivilstand|familienstand|marital', klassen: [Person], art: text, funktional: true, wichtig: 8}
+  ahv_nummer:        {muster: 'ahv-?\s?n(r|ummer)|ahvn13|^ahv$|sozialversicherungsn', klassen: [Person], art: kennung, funktional: true, wichtig: 8}
+  steuer_id:         {muster: 'steuer-?id|identifikationsn|\bidnr|tax id|\btin\b', klassen: [Person], art: kennung, wichtig: 5}
+  steuer_pid:        {muster: 'steuer-?pid|\bpid\b|steuernummer|steuer-?nr', klassen: [Person, Organisation], art: kennung, wichtig: 5}
+  aufenthaltsstatus: {muster: 'aufenthalt|bewilligung|permit|ausländerausweis|niederlassung', klassen: [Person], art: text, wichtig: 5}
+  ausweisnummer:     {muster: 'personalausweis|reisepass|pass-?n(r|ummer)|ausweis-?n', klassen: [Person], art: kennung, wichtig: 3}
+  fuehrerausweis:    {muster: 'führerausweis|fuehrerausweis|führerschein|fuehrerschein|fahrausweis', klassen: [Person], art: kennung, wichtig: 3}
+  wohnadresse:       {muster: 'wohnadresse|wohnort|wohnsitz|^adresse$|anschrift|privatadresse', klassen: [Person], art: adresse, funktional: true, wichtig: 5}
+  telefon:           {muster: 'telefon|mobil|handy|phone', klassen: [Person, Organisation], art: kontakt, wichtig: 3}
+  email:             {muster: 'e-?mail', klassen: [Person, Organisation], art: kontakt, wichtig: 3}
+  beruf_position:    {muster: 'position|funktion|\bberuf\b|tätigkeit|\brolle\b|jobtitel|job title', klassen: [Person, Organisation, Projekt], art: text, wichtig: 5}
+  # Person bei einer Organisation (brauchen die Stelle)
+  kundennummer:      {muster: 'kunden-?n(r|ummer)|kd\.?-?nr|customer (number|no)|client (number|id)|kundenkonto', klassen: [Person, Vertrag, Konto], art: kennung, stelle: true, wichtig: 3}
+  partnernummer:     {muster: 'partner-?n(r|ummer)|partner:? ?nr', klassen: [Person, Vertrag], art: kennung, stelle: true, wichtig: 3}
+  versichertennummer: {muster: 'versicherten-?n|versichertennr|versicherungs-?n(r|ummer)|insured', klassen: [Person, Vertrag], art: kennung, stelle: true, wichtig: 3}
+  mitgliedsnummer:   {muster: 'mitglieds?-?n(r|ummer)|member(ship)? (number|no)', klassen: [Person, Vertrag], art: kennung, stelle: true, wichtig: 3}
+  personalnummer:    {muster: 'personal-?n(r|ummer)|pers\.-?nr|personalnr|employee (number|id)', klassen: [Person, Vertrag], art: kennung, stelle: true, wichtig: 5}
+  matrikelnummer:    {muster: 'matrikel', klassen: [Person], art: kennung, stelle: true, wichtig: 2}
+  mieternummer:      {muster: 'mieter-?n(r|ummer)', klassen: [Person, Vertrag], art: kennung, stelle: true, wichtig: 3}
+  patientennummer:   {muster: 'patienten-?n|patienten-?id', klassen: [Person], art: kennung, stelle: true, wichtig: 1}
+  # Organisation
+  sitz_adresse:      {muster: '^adresse|anschrift|^sitz$|standort|postanschrift', klassen: [Organisation, Objekt], art: adresse, wichtig: 5}
+  uid_ust:           {muster: '\buid\b|ust-?\s?id|mwst-?n|ust-?idnr|vat', klassen: [Organisation], art: kennung, wichtig: 1}
+  handelsregister:   {muster: 'handelsregister|\bhrb?\b|registernummer|firmennummer|ofrc', klassen: [Organisation], art: kennung, wichtig: 1}
+  website:           {muster: 'website|webseite|homepage|\burl\b', klassen: [Organisation], art: kontakt, wichtig: 2}
+  rechtsform:        {muster: 'rechtsform', klassen: [Organisation], art: text, wichtig: 1}
+  branche:           {muster: 'branche', klassen: [Organisation, Projekt], art: text, wichtig: 1}
+  # Vertrag
+  vertragsnummer:    {muster: 'vertrags-?n(r|ummer)|vertragsnr|contract (number|no)', klassen: [Vertrag], art: kennung, wichtig: 5}
+  policennummer:     {muster: 'police(n)?-?n(r|ummer)|policennr|polizzen', klassen: [Vertrag], art: kennung, wichtig: 5}
+  vertragsbeginn:    {muster: 'vertragsbeginn|versicherungsbeginn|mietbeginn|^beginn|eintritt|gültig ab|gueltig ab|start', klassen: [Vertrag, Projekt], art: datum, funktional: true, wichtig: 4}
+  vertragsende:      {muster: 'vertragsende|^ende|ablauf|gültig bis|gueltig bis|austritt|befristet', klassen: [Vertrag, Projekt], art: datum, wichtig: 4}
+  laufzeit:          {muster: 'laufzeit|mindestlaufzeit|vertragsdauer|^dauer', klassen: [Vertrag], art: dauer, wichtig: 3}
+  kuendigungsfrist:  {muster: 'kündigungsfrist|kuendigungsfrist|kündigung|kuendigung|kündigungstermin', klassen: [Vertrag], art: dauer, wichtig: 4}
+  praemie:           {muster: 'prämie|praemie|beitrag', klassen: [Vertrag], art: betrag, wichtig: 4}
+  franchise:         {muster: 'franchise|selbstbehalt|selbstbeteiligung', klassen: [Vertrag], art: betrag, wichtig: 3}
+  deckung:           {muster: 'deckung|versicherungssumme|leistungsumfang|geltungsbereich', klassen: [Vertrag], art: text, wichtig: 2}
+  tarif:             {muster: '^tarif|^produkt|^modell', klassen: [Vertrag], art: text, wichtig: 2}
+  miete:             {muster: '\bmiete\b|mietzins|nettomiete|bruttomiete|monatsmiete', klassen: [Vertrag, Objekt], art: betrag, wichtig: 4}
+  nebenkosten:       {muster: 'nebenkosten|heizkosten|akonto|betriebskosten', klassen: [Vertrag, Objekt], art: betrag, wichtig: 2}
+  kaution:           {muster: 'kaution|mietzinsdepot|sicherheitsleistung', klassen: [Vertrag, Konto], art: betrag, wichtig: 3}
+  lohn:              {muster: 'lohn|gehalt|salär|salaer|salary|vergütung|verguetung|honorar', klassen: [Vertrag, Person, Organisation], art: betrag, wichtig: 4}
+  bonus:             {muster: 'bonus|gratifikation|13\. monatslohn', klassen: [Vertrag], art: betrag, wichtig: 2}
+  pensum:            {muster: 'pensum|arbeitszeit|beschäftigungsgrad|wochenstunden', klassen: [Vertrag], art: prozent, wichtig: 3}
+  probezeit:         {muster: 'probezeit', klassen: [Vertrag], art: dauer, wichtig: 1}
+  preis:             {muster: '^preis|gesamtpreis|kaufpreis|betrag|rate|monatliche rate', klassen: [Vertrag, Objekt], art: betrag, wichtig: 3}
+  zinssatz:          {muster: 'zins(satz)?|sollzins|effektivzins', klassen: [Vertrag, Konto], art: prozent, wichtig: 2}
+  zahlungsweise:     {muster: 'zahlungsweise|zahlungsart|zahlungsrhythmus|fälligkeit|faelligkeit', klassen: [Vertrag], art: text, wichtig: 1}
+  # Konto
+  iban:              {muster: '\biban\b', klassen: [Konto, Organisation, Person], art: kennung, wichtig: 5}
+  kontonummer:       {muster: 'konto-?n(r|ummer)|kontonr|depot-?n', klassen: [Konto], art: kennung, wichtig: 4}
+  bic:               {muster: '\bbic\b|swift', klassen: [Konto, Organisation], art: kennung, wichtig: 1}
+  saldo:             {muster: 'saldo|kontostand|guthaben|depotwert', klassen: [Konto], art: betrag, wichtig: 4}
+  kontoart:          {muster: 'kontoart|kontotyp|kartentyp', klassen: [Konto], art: text, wichtig: 2}
+  # Objekt
+  wohnflaeche:       {muster: 'wohnfläche|wohnflaeche|fläche|flaeche|m²|quadratmeter', klassen: [Objekt, Vertrag], art: text, wichtig: 3}
+  zimmer:            {muster: '^zimmer|zimmerzahl|anzahl zimmer', klassen: [Objekt, Vertrag], art: text, wichtig: 3}
+  stockwerk:         {muster: 'stockwerk|etage|geschoss|\blage\b', klassen: [Objekt], art: text, wichtig: 2}
+  baujahr:           {muster: 'baujahr', klassen: [Objekt], art: datum, wichtig: 2}
+  kennzeichen:       {muster: 'kennzeichen|nummernschild|kontrollschild', klassen: [Objekt], art: kennung, wichtig: 5}
+  fahrgestellnummer: {muster: 'fahrgestell|\bvin\b|stammnummer', klassen: [Objekt], art: kennung, wichtig: 3}
+  erstzulassung:     {muster: 'erstzulassung|erste inverkehrsetzung|inverkehrsetzung', klassen: [Objekt], art: datum, wichtig: 3}
+  kilometerstand:    {muster: 'kilometer|km-stand|laufleistung', klassen: [Objekt], art: text, wichtig: 2}
+  objektnummer:      {muster: 'objekt-?n(r|ummer)|wohnungs-?n(r|ummer)|einheit', klassen: [Objekt, Vertrag], art: kennung, wichtig: 2}
+  # Verfahren
+  aktenzeichen:      {muster: 'aktenzeichen|geschäftszeichen|geschaeftszeichen|dossier|fall-?n|referenz-?n|\baz\b', klassen: [Verfahren], art: kennung, wichtig: 4}
+  antragsnummer:     {muster: 'antrags-?n|antragsdatum', klassen: [Verfahren, Vertrag], art: kennung, wichtig: 2}
+  steuerjahr:        {muster: 'steuerjahr|steuerperiode|veranlagungsjahr', klassen: [Verfahren], art: datum, wichtig: 3}
+  steuerbetrag:      {muster: 'steuerbares|einkommen|vermögen|vermoegen|steuerbetrag|abzug', klassen: [Verfahren, Person], art: betrag, wichtig: 1}
+  status:            {muster: '^status|stand des verfahrens', klassen: [Verfahren, Projekt, Vertrag], art: text, wichtig: 3}
+  frist:             {muster: 'frist|fällig|faellig|termin', klassen: [Verfahren, Vertrag], art: datum, wichtig: 3}
+  # Projekt
+  zeitraum:          {muster: 'zeitraum|projektlaufzeit|projektdauer', klassen: [Projekt], art: dauer, wichtig: 3}
+  auftragswert:      {muster: 'auftragswert|budget|tagessatz|volumen', klassen: [Projekt], art: betrag, wichtig: 2}
+  isbn:              {muster: '\bisbn\b', klassen: [Projekt], art: kennung, wichtig: 3}
+  umfang:            {muster: 'umfang|scope|leistungen|inhalt|thema|ziel', klassen: [Projekt], art: text, wichtig: 1}
+  # Belege einzelner Vorgänge (wichtig 0: gehören zum Dokument, nicht zum Eintrag)
+  rechnungsnummer:   {muster: 'rechnungs-?n|rechnungsnr|invoice', klassen: alle, art: kennung, einmalig: true, wichtig: 0}
+  buchungsnummer:    {muster: 'buchungs-?n|reservierung|ticket|booking|pnr\b', klassen: alle, art: kennung, einmalig: true, wichtig: 0}
+  bestellnummer:     {muster: 'bestell-?n|auftrags-?n|order', klassen: alle, art: kennung, einmalig: true, wichtig: 0}
+  angebotsnummer:    {muster: 'angebots-?n|offerten-?n|offerte', klassen: alle, art: kennung, einmalig: true, wichtig: 0}
+
+regeln:
+  - id: typen_der_beziehung
+    text: Jede Beziehung verbindet nur die in «beziehungen» erlaubten Grundklassen (von → nach).
+  - id: gleiche_klasse
+    text: teil_von und ersetzt verbinden Einträge derselben Grundklasse.
+  - id: symmetrie
+    text: Symmetrische Beziehungen (verheiratet_mit, verlobt_mit, geschwister_von, partner_von) gelten in beide Richtungen
+      und werden nur einmal gespeichert.
+  - id: zeit_in_feldern
+    text: Zeitliches steht in gueltig_von/gueltig_bis der Beziehung, nie im Beziehungstyp oder im Eigenschaftsnamen.
+  - id: stelle_bei_nummern
+    text: Eigenschaften mit «stelle» gehören zur Beziehung Person–Organisation; gespeichert wird die Stelle mit (Organisation
+      oder Vertrag), angezeigt «Name (Stelle)».
+  - id: ein_wert
+    text: Funktionale Eigenschaften (z.B. Geburtsdatum, Zivilstand, AHV-Nummer) haben je Eintrag einen gültigen Wert; weichen
+      Dokumente ab, gilt der neueste Beleg, die Abweichung wird gemeldet.
+  - id: einmaliges_zum_dokument
+    text: Rechnungs-, Buchungs-, Bestell- und Angebotsnummern beschreiben einen Vorgang und gehören zum Dokument, nicht als
+      Eigenschaft an Person oder Organisation.
+  - id: wohnsitz
+    text: wohnt_in führt zu einer Wohnung oder Immobilie (Objekt); Wohnsitz einer Haushalt-Person belegen amtliche Meldungen.

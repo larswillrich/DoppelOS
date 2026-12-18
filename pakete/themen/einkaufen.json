@@ -1,0 +1,17 @@
+{
+  "bereich": "Einkaufen & Dienste",
+  "reihenfolge": 140,
+  "unter": [
+    "Online-Shops",
+    "Telekom & Abos",
+    "Dienstleister"
+  ],
+  "vertraege": {
+    "dauer": [
+      "Telekom & Abos"
+    ],
+    "einmalig": [
+      "Online-Shops"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+ "Objekt": "Object",
+ "Versicherung": "Insurance",
+ "Mobilität": "Mobility",
+ "Fahrzeuge, Leasing, Versicherung und Fristen": "Vehicles, leasing, insurance and deadlines",
+ "{} Zahlungen in 2 Jahren: {}": "{} payments in 2 years: {}",
+ "Lade Fahrzeuge …": "Loading vehicles …",
+ ". Live-Daten des Teslas holt Claude über den MCP-Server": ". Claude gets live data from the Tesla through the MCP server",
+ "Kein laufendes Fahrzeug im Graph. Fahrzeuge erkennt der Graph als Einträge im Bereich Mobilität.": "No current vehicle in the graph. The graph recognises vehicles as entries in the Mobility area.",
+ "Frühere Fahrzeuge ({})": "Earlier vehicles ({})",
+ "Fahrzeuge und was dazu läuft, aus deinen Dokumenten{}.": "Vehicles and everything that runs with them, from your documents{}.",
+ "Leasing und Kredit": "Leasing and loans",
+ "Werkstatt und Service": "Garage and service",
+ "Verkehrsamt und Steuer": "Road traffic office and tax",
+ "Weiteres": "Other",
+ "Fristen": "Deadlines",
+ "läuft": "ongoing",
+ "früher": "earlier",
+ "unklar": "unclear",
+ "Fahrzeuge, Verträge dazu und der Tesla-Zugang.": "Vehicles, their contracts and the Tesla connection."
+}

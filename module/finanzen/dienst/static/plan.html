@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plan · Finances</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <script src="/static/region.js"></script>
+  <script src="/static/sprache-de.js"></script>
+  <script src="/static/sprache.js"></script>
+  <script src="/static/nav.js?v=5"></script>
+  <link rel="stylesheet" href="/static/plan.css?v=5" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
+<script defer src="/static/aktualisierung.js"></script>
+</head>
+<body>
+  <nav class="appnav" id="appnav"></nav>
+  <header class="pagehead">
+    <div>
+      <h1>Plan</h1>
+      <p class="muted" id="subtitle">Loading…</p>
+    </div>
+    <div class="pageactions">
+      <div class="more">
+        <button class="iconbtn morebtn" type="button" aria-haspopup="menu" aria-expanded="false" title="More" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg></button>
+        <div class="menu" role="menu" hidden>
+          <button role="menuitem" type="button" id="layoutReset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="16" height="7" rx="1.8"/></svg><span>Reset layout<small>Original order and sizes of the tiles</small></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+
+  <main class="fm">
+    <!-- 1 · KPIs -->
+    <section class="pane bare" data-pane="kpis" data-title="Key figures"><div class="kpis4" id="kpis"></div></section>
+
+    <!-- 1b · exact balance calculator -->
+    <section class="card calc pane" id="calc" data-pane="calc" data-title="Exact balance &amp; transfer">
+      <div class="cardhead">
+        <div>
+          <h2>Exact balance → what goes to the everyday account</h2>
+          <p class="muted">After the salary has arrived, type in the exact balance of your salary account from your banking app. Tick what has already been debited.</p>
+        </div>
+        <span class="srcchip" id="srcChip"></span>
+      </div>
+      <div class="calcgrid">
+        <div class="calcform">
+          <label class="amtfield">Balance of the salary account
+            <span class="inwrap"><span id="calcBase">CHF</span><input type="number" step="0.01" id="calcAmount" disabled inputmode="decimal" /></span>
+          </label>
+          <div class="row2">
+            <label>as of <input type="date" id="calcDate" disabled /></label>
+            <label class="check"><input type="checkbox" id="calcSalary" disabled checked /> salary already on it</label>
+          </div>
+          <div class="billhead">Still to be debited from the salary account this salary cycle <span class="muted">– tick if already gone</span></div>
+          <ul class="bills" id="calcBills"></ul>
+          <div class="calcbtns">
+            <button class="btn primary" id="calcSave">Save balance</button>
+            <button class="btn ghost" id="calcReset" hidden>Use bank data again</button>
+          </div>
+        </div>
+        <div class="calcresult">
+          <div class="chartbox wf"><canvas id="waterfall"></canvas></div>
+          <div class="move">
+            <div><div class="lbl">Transfer to the everyday account now</div><div class="big" id="calcMove">—</div><div class="muted" id="calcNote"></div></div>
+            <button class="btn ghost" id="calcCopy" title="Copy amount">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · forecast -->
+    <section class="card pane" data-pane="forecast" data-title="Salary account forecast">
+      <div class="cardhead">
+        <div>
+          <h2>Salary account, day by day</h2>
+          <p class="muted">Projected from your plan: salary in, bills out. Everything above the dashed line can go to the everyday account.</p>
+        </div>
+        <label class="slider">Safety buffer <b id="bufVal"></b>
+          <input type="range" id="buffer" min="0" max="3000" step="100" />
+        </label>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--series-1)"></i>Salary account (projected)</span>
+        <span><i class="dash"></i>Must stay on the salary account (reserve + buffer)</span>
+        <span><i class="sw" style="background:color-mix(in srgb, var(--series-1) 22%, transparent)"></i>Can be moved</span>
+        <span><i class="dot in"></i>Money in</span><span><i class="dot out"></i>Money out</span>
+      </div>
+      <div class="chartbox fc"><canvas id="forecast"></canvas></div>
+      <div class="events" id="events"></div>
+    </section>
+
+    <!-- 3 · sankey -->
+    <section class="card pane" data-pane="flow" data-title="Where the salary flows">
+      <div class="cardhead">
+        <div>
+          <h2>Where the salary flows every month</h2>
+          <p class="muted">Salary account → everyday account → other accounts. Band width = amount. Hover a block or band to see what it is made of.</p>
+        </div>
+        <span class="muted" id="flowNote"></span>
+      </div>
+      <div class="sankey" id="sankey"></div>
+    </section>
+
+    <!-- 4 · donut + checklist -->
+    <section class="card pane half" data-pane="costs" data-title="Fixed costs per month">
+        <div class="cardhead">
+          <div>
+            <h2>Fixed costs per month</h2>
+            <p class="muted">Click a segment to see its items below.</p>
+          </div>
+        </div>
+        <div class="donutwrap">
+          <div class="donut"><canvas id="donut"></canvas><div class="center" id="donutCenter"></div></div>
+          <ul class="dlegend" id="dlegend"></ul>
+        </div>
+    </section>
+    <section class="card pane half" data-pane="month" data-title="This month">
+        <div class="cardhead"><div><h2 id="monthTitle">This month</h2><p class="muted">What has happened, what is still due.</p></div>
+          <div class="progress" id="progress"></div></div>
+        <ul class="checklist" id="checklist"></ul>
+    </section>
+
+    <!-- 5 · plan table -->
+    <section class="card pane" id="planCard" data-pane="plan" data-title="The plan">
+      <div class="cardhead">
+        <div>
+          <h2>Plan <span class="chip" id="filterChip" hidden></span></h2>
+          <p class="muted">Amounts are editable and saved immediately. “Actual” is the latest real booking, “Sheet” the old Excel value.</p>
+        </div>
+        <div class="legend">
+          <span><i class="badge ok">matches</i></span><span><i class="badge differs">differs</i></span>
+          <span><i class="badge unverifiable">no bank data</i></span>
+        </div>
+      </div>
+      <div class="tablewrap"><table class="plan">
+        <thead><tr><th></th><th>Item</th><th>Account</th><th>When</th><th class="num">Plan</th><th class="num">Actual</th>
+          <th>Sheet</th><th>Status</th></tr></thead>
+        <tbody id="planBody"></tbody>
+      </table></div>
+    </section>
+
+    <!-- 6 · calendar -->
+    <section class="card pane" data-pane="calendar" data-title="Annual &amp; quarterly payments">
+      <div class="cardhead"><div><h2>Annual &amp; quarterly payments</h2><p class="muted">Next 12 budget months (salary to salary), paid from the reserve on the salary account.</p></div>
+        <span class="muted" id="calNote"></span></div>
+      <div class="legend calleg">
+        <span><i class="dot" id="calSwBill"></i>bills due in the month</span>
+        <span><i class="calsw-line"></i>reserve that must be on the salary account – builds up, drops when bills are paid</span>
+      </div>
+      <div class="calwrap" id="calwrap">
+        <div class="calbars" id="calbars"></div>
+        <svg class="calline" id="calline" aria-hidden="true"></svg>
+      </div>
+      <div class="calrows" id="calrows"></div>
+    </section>
+
+    <!-- 7 · findings + settings -->
+    <section class="card pane" data-pane="checks" data-title="Checks &amp; settings">
+      <details class="findings">
+        <summary><h2>What was checked against your bank data and documents</h2><span class="muted" id="sheetSource"></span></summary>
+        <ul id="findings"></ul>
+        <div id="notInPlanBox" hidden><h3>Recurring payments that are not in the plan</h3><ul id="notInPlan"></ul></div>
+      </details>
+      <div class="settings">
+        <label>1 EUR = <input type="number" step="0.001" id="setRate" /> <span id="rateBase">CHF</span></label>
+        <label title="The salary arrives here, bills and the reserve leave from here">Name of the salary account <input type="text" id="roleMain" maxlength="40" /></label>
+        <label title="Gets a monthly transfer for everyday spending">Name of the everyday account <input type="text" id="roleSpending" maxlength="40" /></label>
+      </div>
+    </section>
+  </main>
+
+  <script>seiteUebersetzen();</script>
+  <script src="/static/layout.js?v=5"></script>
+  <script src="/static/plan.js?v=5"></script>
+</body>
+</html>

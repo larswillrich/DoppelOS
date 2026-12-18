@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spending · Finances</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <script src="/static/region.js"></script>
+  <script src="/static/sprache-de.js"></script>
+  <script src="/static/sprache.js"></script>
+  <script src="/static/nav.js?v=5"></script>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+<script defer src="/static/aktualisierung.js"></script>
+</head>
+<body>
+  <nav class="appnav" id="appnav"></nav>
+  <header class="pagehead">
+    <div>
+      <h1>Spending</h1>
+      <p class="muted" id="period">Loading…</p>
+    </div>
+    <div class="pageactions">
+      
+    </div>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <main>
+    <section class="filters">
+      <select id="fCurrency" title="Currency"></select>
+      <div class="ranges">
+        <button data-range="3">3M</button><button data-range="12">12M</button>
+        <button data-range="ytd">YTD</button><button data-range="lastyear">Last year</button>
+        <button data-range="all" class="on">All</button>
+      </div>
+      <div class="acctpick" id="acctPick">
+        <button class="btn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5 12 4l8.5 5.5M5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 20h17"/></svg>
+          <span id="acctNote">All accounts</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+        <div class="menu acctmenu" id="acctMenu" hidden>
+          <div class="acctmenu-head"><b>Accounts in this analysis</b>
+            <span><button type="button" class="link" data-all="on">All</button> · <button type="button" class="link" data-all="off">None</button></span></div>
+          <div id="acctList"></div>
+          <p class="muted">Same choice as on the Accounts page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiles kpis" id="kpis"></section>
+
+    <section class="charts">
+      <figure class="card">
+        <figcaption>Where the money goes <span class="muted">net per category, click a bar for details</span></figcaption>
+        <div class="chartbox tall"><canvas id="catChart"></canvas></div>
+      </figure>
+      <figure class="card">
+        <figcaption id="detailTitle">Biggest merchants</figcaption>
+        <p class="muted" id="detailNote"></p>
+        <div class="tablewrap scroll"><table>
+          <thead><tr><th>Merchant</th><th>Category</th><th class="num">#</th><th class="num">Per month</th><th class="num">Total</th></tr></thead>
+          <tbody id="merchBody"></tbody>
+        </table></div>
+      </figure>
+    </section>
+
+    <section class="card">
+      <figcaption>Fixed vs. variable</figcaption>
+      <p class="muted">Fixed = housing, insurance, taxes, utilities, subscriptions, bank fees (hard to change quickly).
+        Variable = everyday choices. Pension & investments stay your money and are not counted as spending.</p>
+      <div class="kindbar" id="kindBar"></div>
+      <div class="legend" id="kindLegend"></div>
+    </section>
+
+    <section class="card">
+      <figcaption>Spending per month by category</figcaption>
+      <div class="legend" id="monthLegend"></div>
+      <div class="chartbox"><canvas id="monthChart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="tablehead">
+        <h2>Recurring payments</h2>
+        <span class="muted" id="recSum"></span>
+      </div>
+      <p class="muted">Found automatically: the same merchant at a regular interval with a similar amount, across your
+        whole history. Check each active one: do you still need it, and could it be cheaper?</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Payment</th><th>Category</th><th>Interval</th><th class="num">Amount</th><th class="num">Per year</th>
+          <th>Last</th><th>Status</th></tr></thead>
+        <tbody id="recBody"></tbody>
+      </table></div>
+    </section>
+
+    <section class="charts" id="bottomRow">
+      <section class="card" id="unCard">
+        <div class="tablehead"><h2>Not assigned yet</h2><span class="muted" id="unSum"></span></div>
+        <p class="muted">Choose a category once per merchant. It is saved locally and applies to all past and future
+          transactions of that merchant.</p>
+        <div class="tablewrap scroll"><table>
+          <thead><tr><th>Merchant</th><th class="num">#</th><th class="num">Total</th><th>Category</th></tr></thead>
+          <tbody id="unBody"></tbody>
+        </table></div>
+      </section>
+      <section class="card">
+        <h2>Small purchases</h2>
+        <p class="muted" id="smallNote"></p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Category</th><th class="num">#</th><th class="num">Total</th></tr></thead>
+          <tbody id="smallBody"></tbody>
+        </table></div>
+      </section>
+    </section>
+  </main>
+
+  <script>seiteUebersetzen();</script>
+  <script src="/static/analysis.js?v=5"></script>
+</body>
+</html>

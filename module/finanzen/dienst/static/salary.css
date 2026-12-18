@@ -1,0 +1,50 @@
+/* Salary page – builds on styles.css + plan.css + wealth.css (cards, KPIs, chips, tooltip, movable tiles) */
+.chartbox.sy { height: 340px; }
+.chartbox.sm { height: 300px; }
+.kpi .sub .perf { margin-right: 4px; }
+.kpi .val small { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+.kpi.hero .val small { color: rgba(255,255,255,.8); }
+
+/* career timeline: one row per job, bar spans its months on a shared time axis */
+.career { display: grid; gap: 2px; font-size: 13px; }
+.crow { display: grid; grid-template-columns: minmax(150px, 210px) 1fr minmax(210px, 260px); gap: 14px; align-items: center;
+        padding: 7px 8px; border-radius: 8px; cursor: pointer; transition: background .12s; }
+.crow:hover { background: var(--grid); }
+.crow.base { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.crow .nm b { display: block; font-weight: 650; }
+.crow .nm small { color: var(--text-muted); font-size: 11.5px; }
+.crow .track { position: relative; height: 14px; background: color-mix(in srgb, var(--grid) 60%, transparent); border-radius: 4px; }
+.crow .track em { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--c); min-width: 4px; }
+.crow .track em.proj { background: repeating-linear-gradient(135deg, var(--c) 0 5px, color-mix(in srgb, var(--c) 35%, transparent) 5px 9px); }
+.crow .pay { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crow .pay small { display: block; color: var(--text-muted); font-size: 11px; }
+.crow.side .nm b { font-weight: 500; color: var(--text-secondary); }
+.career .axis { display: grid; grid-template-columns: minmax(150px, 210px) 1fr minmax(210px, 260px); gap: 14px; padding: 4px 8px 0; }
+.career .axis .ticks { position: relative; height: 16px; font-size: 11px; color: var(--text-muted); }
+.career .axis .ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.tag.flag { font-size: 10px; padding: 0 5px; vertical-align: 1px; }
+@container (max-width: 760px) {
+  .crow, .career .axis { grid-template-columns: 1fr auto; }
+  .crow .track, .career .axis .ticks, .career .axis > span { display: none; }
+}
+
+/* year table */
+table.ytab td.num, table.ytab th.num { text-align: right; }
+table.ytab th.num { text-align: right; }
+table.ytab tr.proj td { color: var(--text-muted); font-style: italic; }
+table.ytab .who { font-size: 12px; color: var(--text-secondary); max-width: 320px; }
+table.ytab .bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--series-1); vertical-align: 1px; margin-right: 8px; }
+
+/* payments & sources */
+table.etab td { font-size: 12.5px; }
+table.etab td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.etab th.num { text-align: right; }
+table.etab td.src { color: var(--text-muted); font-size: 11.5px; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.etab tr { cursor: pointer; }
+table.etab tr:hover td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+table.etab tr.mstart td { border-top: 1px solid var(--border); }
+table.etab tr.est td:not(.src) { font-style: italic; }
+.tag.est { border-color: color-mix(in srgb, var(--series-4) 60%, var(--border)); color: color-mix(in srgb, var(--series-4) 70%, var(--text-primary)); }
+.addform label.grow { flex: 1; min-width: 220px; }
+.addform label.grow input { width: 100%; }
+#entryBox { margin-bottom: 10px; }

@@ -1,0 +1,9 @@
+{
+  "bereich": "Steuern",
+  "reihenfolge": 50,
+  "unter": [
+    "Steuererklärungen",
+    "Steuerämter"
+  ],
+  "nie_ehemalig": true
+}

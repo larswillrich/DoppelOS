@@ -1,0 +1,17 @@
+{
+  "bereich": "Arbeit & Karriere",
+  "reihenfolge": 100,
+  "unter": [
+    "Arbeitgeber",
+    "Bewerbungen",
+    "Projekte & Kunden",
+    "Kollegen & Kontakte",
+    "Personalvermittler"
+  ],
+  "vertraege": {
+    "dauer": [
+      "Arbeitgeber",
+      "Projekte & Kunden"
+    ]
+  }
+}

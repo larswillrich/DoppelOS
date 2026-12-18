@@ -1,0 +1,17 @@
+{
+  "bereich": "Finanzen",
+  "reihenfolge": 40,
+  "unter": [
+    "Bankkonten",
+    "Banken",
+    "Vorsorge & Säule 3a",
+    "Kreditkarten",
+    "Kredite",
+    "Geldanlage"
+  ],
+  "vertraege": {
+    "dauer": [
+      "*"
+    ]
+  }
+}

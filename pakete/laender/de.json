@@ -1,0 +1,14 @@
+{
+  "land": "de",
+  "name": {"de": "Deutschland", "en": "Germany"},
+  "erkennen": ["deutschland", "germany"],
+  "waehrung": "EUR",
+  "zeitzone": "Europe/Berlin",
+  "zahlenformat": "de-DE",
+  "begriffe": {
+    "je_person": ["\\bgkv\\b", "\\bpkv\\b", "riester", "rürup", "ruerup", "betriebsrente", "selbstbeteiligung", "bahncard", "deutschlandticket"],
+    "dauer": ["riester", "rürup", "ruerup", "betriebsrente", "bausparvertrag"],
+    "dauer_stark": ["bahncard", "deutschlandticket"]
+  },
+  "beschreibung": "Begriffe aus Deutschland: gesetzliche und private Krankenversicherung, Riester, Rürup, Betriebsrente, Bausparvertrag, BahnCard und Deutschlandticket."
+}

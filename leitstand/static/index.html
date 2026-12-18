@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>DoppelOS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ac8fa'/%3E%3Cstop offset='.5' stop-color='%23007aff'/%3E%3Cstop offset='1' stop-color='%235856d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='white' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<!-- module-css -->
+<script src="/region.js"></script>
+<script src="/sprache-start.js"></script>
+<script defer src="/aktualisierung.js"></script>
+</head>
+<body>
+<header class="nav">
+  <a class="marke" href="#/" aria-label="DoppelOS, zur Lage">
+    <span class="marke-logo" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="8" r="6" stroke-opacity=".6"/></svg></span>
+    DoppelOS
+  </a>
+  <nav aria-label="Hauptnavigation" id="hauptnav">
+    <span class="nav-pille" aria-hidden="true"></span>
+    <a href="#/" data-route="">Lage</a>
+    <a href="#/graph" data-route="graph">Graph</a>
+    <a href="#/zeit" data-route="zeit">Zeit</a>
+    <a href="#/bibliothek" data-route="bibliothek">Bibliothek</a>
+    <a href="#/fristen" data-route="fristen">Fristen</a>
+    <a href="#/ziele" data-route="ziele">Ziele</a>
+    <span id="modulnav" hidden></span>
+    <a href="#/todos" data-route="todos">To-dos</a>
+  </nav>
+  <div class="nav-rechts">
+  <button class="suchknopf" id="suchknopf" type="button" aria-label="Spotlight öffnen (⌘K)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+    <span>Suchen</span><kbd>⌘K</kbd>
+  </button>
+  <div class="profil">
+    <button class="profilknopf" id="profilknopf" type="button" aria-label="Profil und Einstellungen" aria-haspopup="menu" aria-expanded="false" aria-controls="profilmenue"><span class="avatar"></span></button>
+    <div class="profilmenue" id="profilmenue" role="menu" hidden></div>
+  </div>
+  </div>
+</header>
+<div class="unternav" id="unternav" hidden></div>
+<main id="inhalt" tabindex="-1"></main>
+<div id="schleier" class="schleier" data-zu></div>
+<aside id="schublade" class="schublade" aria-hidden="true" aria-label="Dokument"></aside>
+<div id="spot" class="spot" hidden>
+  <div class="spot-box" role="dialog" aria-modal="true" aria-label="Spotlight">
+    <div class="spot-feld">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      <input id="spotq" type="text" placeholder="Spotlight: Seite, Person, Vertrag, Dokument …" autocomplete="off" spellcheck="false" aria-label="Spotlight-Suche" aria-controls="spotliste">
+    </div>
+    <div class="spot-liste" id="spotliste" role="listbox"></div>
+    <div class="spot-fuss"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>↵</kbd> öffnen</span><span><kbd>esc</kbd> schließen</span><span style="margin-left:auto"><kbd>1</kbd>–<kbd>9</kbd> Seiten</span></div>
+  </div>
+</div>
+<div id="tipp" class="tipp" role="tooltip" hidden></div>
+<div id="meldung" class="meldung" role="status" hidden></div>
+<script src="/vendor/cytoscape.min.js"></script>
+<script src="/vendor/layout-base.js"></script>
+<script src="/vendor/cose-base.js"></script>
+<script src="/vendor/cytoscape-fcose.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

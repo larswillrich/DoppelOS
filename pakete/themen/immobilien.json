@@ -1,0 +1,14 @@
+{
+  "bereich": "Immobilienbesitz",
+  "reihenfolge": 30,
+  "unter": [
+    "Eigene Immobilien",
+    "Ferienwohnungen",
+    "Finanzierung & Grundbuch"
+  ],
+  "vertraege": {
+    "dauer": [
+      "Ferienwohnungen"
+    ]
+  }
+}

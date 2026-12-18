@@ -1,0 +1,39 @@
+ab                                                                      UBS Switzerland AG
+                                                                        PO Box, CH-8098 Zurich
+
+Mr
+Test Person
+
+Household                                                                                                  CHF 1,250.00
+IBAN CH93 0076 2011 6238 5295 7                                                                                Current balance
+BIC UBSWCHZH80A
+
+Account transactions
+Trade date
+Booking date      Description                                   Debit            Credit      Value date               Balance
+
+                  Closing balance                                                                                     1,250.00
+
+23.10.2026        EMPLOYER COMPANY                                            3,000.00       23.10.2026              1,250.00
+23.10.2026        SARL
+                  salary payment
+
+28.09.2026        UBS Switzerland AG                          -214.85                        29.09.2026             -1,750.00
+29.09.2026
+                  VIS1W OBJECTION TO UBS WITHIN 30 DAYS;
+                  direct debit
+
+                            Displayed in Assets online on 24.10.2026 17.50.39 CET                                      Page 1/2
+ab                                                                 UBS Switzerland AG
+                                                                   PO Box, CH-8098 Zurich
+                                                                   www.ubs.com
+
+09.09.2026        Landlord AG                                -1,535.15                       09.09.2026             -1,535.15
+09.09.2026
+                  e-banking payment order
+
+                  Opening balance                                                                                            0.00
+
+                  Turnover                                   -1,750.00          3,000.00
+                  (3 transactions 09.09.2026 -               Total debit      Total credit
+                  23.10.2026)

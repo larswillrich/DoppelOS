@@ -1,0 +1,15 @@
+{
+  "bereich": "Mobilität",
+  "reihenfolge": 80,
+  "unter": [
+    "Fahrzeuge",
+    "Kauf & Leasing",
+    "Werkstatt & Prüfung",
+    "Verkehr & Bußgelder"
+  ],
+  "vertraege": {
+    "einmalig": [
+      "Verkehr & Bußgelder"
+    ]
+  }
+}

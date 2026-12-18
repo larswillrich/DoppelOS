@@ -1,0 +1,21 @@
+{
+  "id": "google",
+  "name": "Mail und Kalender",
+  "name_en": "Mail and calendar",
+  "beschreibung": "Google-Anschluss: holt Mails mit Dokumenten in die Ablage (nur Leserecht) und gibt Claude Gmail, Kalender, Aufgaben und Kontakte (MCP «google»).",
+  "standard": true,
+  "reihenfolge": 5,
+  "haken": "haken.py",
+  "mcp": [
+    {
+      "name": "google",
+      "skript": "google_mcp.py",
+      "zweck": "Gmail, Kalender, Aufgaben und Kontakte"
+    }
+  ],
+  "tests": "tests",
+  "en": {
+    "name": "Mail and calendar",
+    "beschreibung": "Google connection: brings mail with documents into the filing (read-only) and gives Claude Gmail, calendar, tasks and contacts (MCP “google”)."
+  }
+}

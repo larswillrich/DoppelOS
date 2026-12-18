@@ -1,0 +1,52 @@
+{
+  "id": "mobilitaet",
+  "name": "Mobilität",
+  "name_en": "Mobility",
+  "beschreibung": "Fahrzeuge mit Leasing, Versicherung, Werkstatt, Bussen und Fristen aus dem Graph. Anschluss: Tesla (freiwillig, nur lesend).",
+  "standard": true,
+  "reihenfolge": 30,
+  "haken": "haken.py",
+  "einstellungen": {
+    "tesla_domain": ""
+  },
+  "felder": [
+    {
+      "schluessel": "tesla_domain",
+      "titel": "Domain für Tesla",
+      "platzhalter": "example.com",
+      "art": "domain",
+      "hilfe": "Nur für den Tesla-Zugang: Website mit deinem öffentlichen Schlüssel.",
+      "en": {
+        "titel": "Domain for Tesla",
+        "hilfe": "Only for the Tesla connection: website with your public key."
+      }
+    }
+  ],
+  "mcp": [
+    {
+      "name": "tesla",
+      "skript": "anschluesse/tesla_mcp.py",
+      "zweck": "Fahrzeugdaten, nur lesend"
+    }
+  ],
+  "leitstand": {
+    "seiten": [
+      {
+        "route": "mobilitaet",
+        "titel": "Mobilität",
+        "ikon": "auto",
+        "beschreibung": "Fahrzeuge, Leasing, Versicherung und Fristen",
+        "skript": "leitstand/mobilitaetseite.js"
+      }
+    ],
+    "sprache_en": "leitstand/sprache-en.json",
+    "css": [
+      "leitstand/mobilitaet.css"
+    ]
+  },
+  "tests": "tests",
+  "en": {
+    "name": "Mobility",
+    "beschreibung": "Vehicles with leasing, insurance, garage, fines and deadlines from the graph. Connection: Tesla (optional, read-only)."
+  }
+}

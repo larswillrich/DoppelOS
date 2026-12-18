@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+*.bak-*
+# gebaut aus scan_sortierer/ocr.swift (einrichten.sh)
+scan_sortierer/ocr

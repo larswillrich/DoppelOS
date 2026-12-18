@@ -1,0 +1,32 @@
+{
+  "id": "karriere",
+  "name": "Karriere",
+  "name_en": "Career",
+  "beschreibung": "Lebenslauf aus den Dokumenten, Bewerbungen mit Stand und Gehaltsvorstellung, Recruiter-Kontakte und – mit dem Modul Finanzen – Lohn- und Bonusverlauf.",
+  "standard": true,
+  "reihenfolge": 15,
+  "optional": [
+    "finanzen"
+  ],
+  "haken": "haken.py",
+  "leitstand": {
+    "seiten": [
+      {
+        "route": "karriere",
+        "titel": "Karriere",
+        "ikon": "koffer",
+        "beschreibung": "Lebenslauf, Bewerbungen und Lohnverlauf",
+        "skript": "leitstand/karriereseite.js"
+      }
+    ],
+    "sprache_en": "leitstand/sprache-en.json",
+    "css": [
+      "leitstand/karriere.css"
+    ]
+  },
+  "tests": "tests",
+  "en": {
+    "name": "Career",
+    "beschreibung": "CV from your documents, applications with status and salary expectations, recruiter contacts and, with the Finances module, salary and bonus history."
+  }
+}

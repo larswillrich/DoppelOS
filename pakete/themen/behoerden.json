@@ -1,0 +1,11 @@
+{
+  "bereich": "Behörden & Recht",
+  "reihenfolge": 130,
+  "unter": [
+    "Ämter & Gemeinden",
+    "Gerichte & Verfahren",
+    "Anwälte & Notare",
+    "Polizei & Ermittlungen"
+  ],
+  "nie_ehemalig": true
+}

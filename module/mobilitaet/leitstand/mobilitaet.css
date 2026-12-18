@@ -1,0 +1,4 @@
+/* Mobilität (module/mobilitaet/leitstand/mobilitaetseite.js) */
+.mo-fahrzeug h3 { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+.mo-eig { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; font-size: 12.5px; }
+.mo-eig b { font-weight: 500; color: var(--leise); margin-right: 4px; }

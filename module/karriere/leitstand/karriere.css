@@ -1,0 +1,10 @@
+/* Karriere (module/karriere/leitstand/karriereseite.js) */
+.kr-bewerbung { align-items: flex-start; }
+.kr-eig { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12.5px; }
+.kr-eig b { font-weight: 500; color: var(--leise); margin-right: 4px; }
+.kr-lohn { display: grid; gap: 4px; margin: 6px 0 8px; }
+.kr-lohnzeile { display: grid; grid-template-columns: 44px minmax(80px, 160px) 1fr auto 52px; gap: 10px; align-items: center; font-size: 12.5px; }
+.kr-ag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kr-balken { display: flex; height: 8px; border-radius: 4px; background: var(--flaeche2); overflow: hidden; }
+.kr-balken i { display: block; background: var(--akzent); }
+.kr-balken i.zusatz { opacity: .45; }

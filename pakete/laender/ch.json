@@ -1,0 +1,15 @@
+{
+  "land": "ch",
+  "name": {"de": "Schweiz", "en": "Switzerland"},
+  "erkennen": ["schweiz", "switzerland", "suisse", "svizzera"],
+  "waehrung": "CHF",
+  "zeitzone": "Europe/Zurich",
+  "zahlenformat": "de-CH",
+  "begriffe": {
+    "je_person": ["\\bkvg\\b", "\\bvvg\\b", "grundvers", "säule", "saeule", "\\b3a\\b", "freizügig", "freizuegig", "pensionskasse", "\\bbvg\\b",
+                  "halbtax", "generalabo", "franchise"],
+    "dauer": ["\\bbvg\\b", "säule", "pensionskasse", "freizügigkeit"],
+    "dauer_stark": ["halbtax", "generalabo"]
+  },
+  "beschreibung": "Begriffe der Schweiz: Grund- und Zusatzversicherung (KVG/VVG) mit Franchise, Säule 3a, Pensionskasse (BVG) und Freizügigkeit, Halbtax und GA. Sie helfen dem Graph, persönliche Verträge und Dauerverträge zu erkennen."
+}

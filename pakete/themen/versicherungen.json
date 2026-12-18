@@ -1,0 +1,16 @@
+{
+  "bereich": "Versicherungen",
+  "reihenfolge": 60,
+  "unter": [
+    "Krankenversicherung",
+    "Hausrat & Haftpflicht",
+    "Fahrzeugversicherung",
+    "Leben & Vorsorge",
+    "Versicherer"
+  ],
+  "vertraege": {
+    "dauer": [
+      "*"
+    ]
+  }
+}

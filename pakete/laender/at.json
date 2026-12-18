@@ -1,0 +1,14 @@
+{
+  "land": "at",
+  "name": {"de": "Österreich", "en": "Austria"},
+  "erkennen": ["österreich", "oesterreich", "austria"],
+  "waehrung": "EUR",
+  "zeitzone": "Europe/Vienna",
+  "zahlenformat": "de-AT",
+  "begriffe": {
+    "je_person": ["\\bögk\\b", "\\boegk\\b", "\\bsvs\\b", "selbstbehalt", "pensionsvorsorge", "abfertigung", "klimaticket", "vorteilscard"],
+    "dauer": ["pensionsvorsorge", "abfertigung", "bausparvertrag"],
+    "dauer_stark": ["klimaticket", "vorteilscard"]
+  },
+  "beschreibung": "Begriffe aus Österreich: Sozialversicherung (ÖGK, SVS), prämienbegünstigte Pensionsvorsorge, Abfertigung, Bausparvertrag, KlimaTicket und Vorteilscard."
+}
