@@ -32,5 +32,6 @@ Code der Ablage/Wissensdatenbank. Überblick in `README.md`, Aufbau und Regeln i
   (`module/finanzen/leitstand/finanzseite.js`, Gegenstück `module/finanzen/dienst/static/nav.js`). Direkt geöffnete Finanzseiten springen in den Leitstand, ausser er läuft nicht.
   Farben, Schatten, Radien und Hintergrund beider Oberflächen stehen nur in `leitstand/static/design.css` (die Finanz-App liefert sie unter `/static/design.css` aus);
   neue Finanzbereiche in beiden Listen eintragen.
-- Nicht ins Netz stellen (auch keine Veröffentlichung des Repositorys ohne ausdrücklichen Wunsch); der Leitstand bleibt auf 127.0.0.1.
+- Das Repository ist öffentlich: Jeder Push ist sofort für alle sichtbar. Vor jedem Push `tests/test_neutral.py` laufen lassen; nie Daten,
+  Namen oder Beispiele aus echten Dokumenten hochladen. Der Leitstand und alle Dienste bleiben auf 127.0.0.1.
 - Änderungen an Seiten ohne eigene Daten ansehen: `demo/demo.py` (Port 18787, eigener Benutzerordner). Der Port der Finanz-App ist immer der des Leitstands minus 787.
