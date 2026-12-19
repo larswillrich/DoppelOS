@@ -8,7 +8,10 @@ import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import einstellungen as E
+import lesen
 import module as M
+
+lesen.cloud_nachladen()     # gilt für jeden Lauf und alle Programme, die er startet
 
 EINSTELLUNGEN = E.laden()
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

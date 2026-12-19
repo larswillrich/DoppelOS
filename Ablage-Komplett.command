@@ -142,14 +142,14 @@ python3 "$REPO"/scan_sortierer/ordner_holen.py || echo "  ⚠ Ordner konnten nic
 caffeinate -i python3 "$REPO"/scan_sortieren.py --yes
 c=$?
 case $c in
-  3) schritt_ende 3 "einige Dateien bleiben liegen (Modell nicht erreichbar)" ;;
+  3) schritt_ende 3 "einige Dateien bleiben liegen (nicht lesbar oder Modell nicht erreichbar)" ;;
   *) schritt_ende $c ;;
 esac
 
 # ------------------------------------------------------------------ 3
 schritt_start 3 "Wissensdatenbank"
 caffeinate -i ~/.local/share/wissen/venv/bin/python "$REPO"/wissen_aktualisieren.py
-schritt_ende $?
+schritt_ende $? "einzelne Dateien nicht gelesen (siehe oben) – nächster Lauf versucht es erneut"
 
 # ------------------------------------------------------------------ 4
 schritt_start 4 "Graph & Analyse"
@@ -178,6 +178,7 @@ uebersicht
 inbox=$(find "$BEREICH/00_Inbox" -type f ! -name '.DS_Store' 2>/dev/null | wc -l | tr -d ' ')
 rest=$(find "${EINGAENGE[@]}" -maxdepth 1 -type f ! -name '.*' ! -name '~$*' 2>/dev/null | wc -l | tr -d ' ')
 rest_input=$(find "$EINGANG" -type f ! -name '.DS_Store' ! -name 'Thumbs.db' ! -name 'desktop.ini' ! -name $'Icon\r' 2>/dev/null | wc -l | tr -d ' ')
+unerkannt=$(find "$BEREICH/99_Archive/Nicht erkennbar" -type f ! -name '.*' 2>/dev/null | wc -l | tr -d ' ')
 offen_analyse=$(python3 -c "import json;print(len(json.load(open('_System/Scan-Sortierer/offen_fuer_zusammenfassung.json'))))" 2>/dev/null || echo 0)
 echo
 typeset -a OFFEN
@@ -185,14 +186,16 @@ typeset -a OFFEN
 (( rest > 0 )) && OFFEN+=("$rest Datei(en) in ${(j:/:)EINGAENGE} – später nochmal starten")
 (( rest_input > 0 )) && OFFEN+=("$rest_input Datei(en) in $EINGANG – Ausgabe von Schritt 2 prüfen")
 (( offen_analyse > 0 )) && OFFEN+=("$offen_analyse Dokument(e) für die Analyse vorgemerkt – nächster Lauf")
-if [ "$inbox" -gt 0 ] || [ "$rest" -gt 0 ] || [ "$rest_input" -gt 0 ] || [ "$offen_analyse" -gt 0 ]; then
+(( unerkannt > 0 )) && OFFEN+=("$unerkannt Datei(en) nicht erkannt ($BEREICH/99_Archive/Nicht erkennbar) – bitte ansehen")
+if [ "$unerkannt" -gt 0 ] || [ "$inbox" -gt 0 ] || [ "$rest" -gt 0 ] || [ "$rest_input" -gt 0 ] || [ "$offen_analyse" -gt 0 ]; then
   echo "Noch offen:"
+  [ "$unerkannt" -gt 0 ] && echo "  • $unerkannt Datei(en) nicht erkannt ($BEREICH/99_Archive/Nicht erkennbar) – bitte ansehen"
   [ "$inbox" -gt 0 ] && echo "  • $inbox Datei(en) in $BEREICH/00_Inbox (von Hand zuordnen)"
   [ "$rest" -gt 0 ] && echo "  • $rest Datei(en) in ${(j:/:)EINGAENGE} (z.B. gerade erst synchronisiert) – später nochmal starten"
   [ "$rest_input" -gt 0 ] && echo "  • $rest_input Datei(en) in $EINGANG (gerade synchronisiert, Modell nicht erreichbar, schreibgeschützt oder macOS-Paket) – Ausgabe von Schritt 2 prüfen"
   [ "$offen_analyse" -gt 0 ] && echo "  • $offen_analyse Dokument(e) für die Analyse vorgemerkt – kommen beim nächsten Lauf dran"
   meldung="Fertig nach $(dauer $((SECONDS - START_GESAMT))) – es ist noch etwas offen."
-  protokoll "Noch offen: Inbox $inbox, ${(j:/:)EINGAENGE} $rest, $EINGANG $rest_input, Analyse vorgemerkt $offen_analyse"
+  protokoll "Noch offen: nicht erkannt $unerkannt, Inbox $inbox, ${(j:/:)EINGAENGE} $rest, $EINGANG $rest_input, Analyse vorgemerkt $offen_analyse"
 else
   echo "Alles einsortiert und analysiert – nichts mehr offen."
   meldung="Fertig nach $(dauer $((SECONDS - START_GESAMT))) – alles erledigt."

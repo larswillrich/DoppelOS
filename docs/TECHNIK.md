@@ -49,6 +49,11 @@ vergisst macOS die erteilten Rechte. `module` schaltet Finanzen, Gesundheit und 
 | `sicherung/` | Nächtliche Sicherung ins Drive (LaunchAgent `<Kennung>.sicherung`, 3:15): Finanz-DB + Archiv, Index (Wissen + Graph) und Gesundheitsdatenbank (verschlüsselt), nur wenn geändert; Protokoll `~/.local/share/wissen/sicherung.log` |
 | `demo/` | Demo mit erfundenen Daten in einem eigenen Benutzerordner |
 
+**Lesen aus der Cloud** (`wissen/lesen.py`): Programme aus einem LaunchAgent dürfen unter macOS von sich aus keine Cloud-Platzhalter nachladen, Lesen endet
+mit `EDEADLK`. `pfade.py` schaltet das Nachladen für jeden Lauf ein. Vor dem Einsortieren und Indexieren wird jede Datei einmal ganz gelesen, mit Wiederholung;
+was nicht lesbar ist, bleibt im Eingang bzw. kommt beim nächsten Lauf wieder dran. Die Texterkennung hat ein Zeitlimit und startet bei Hängern neu.
+Dateien in `99_Archive/Nicht erkennbar` meldet die Ablage am Ende als offen.
+
 ## Was im Drive bleibt (`_System/…`)
 
 Daten und Konfiguration, die man selbst pflegt oder die Läufe schreiben:

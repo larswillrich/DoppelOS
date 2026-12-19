@@ -10,6 +10,7 @@ from html import unescape
 
 import sqlite_vec
 
+import lesen
 from pfade import ARCHIV, DATEN as DATA, DRIVE, EINGAENGE, EINGANG, OCR   # Ablage (Daten); OCR-Programm liegt im Repository
 DB_PATH = os.path.join(DATA, "index.sqlite")
 PDFTOTEXT = shutil.which("pdftotext") or "/opt/homebrew/bin/pdftotext"
@@ -248,7 +249,7 @@ def _pdf_text(path):
                 with tempfile.TemporaryDirectory() as tmp:
                     _run([shutil.which("pdftoppm") or "/opt/homebrew/bin/pdftoppm", "-upw", pw, "-r", "200", "-l", str(MAX_OCR_PAGES),
                           "-png", path, os.path.join(tmp, "s")], 600)
-                    t = "\n\n".join(_run([OCR, os.path.join(tmp, b)], 300) for b in sorted(os.listdir(tmp)))
+                    t = "\n\n".join(lesen.ocr(OCR, os.path.join(tmp, b)) for b in sorted(os.listdir(tmp)))
             return t
     return t
 
@@ -263,7 +264,7 @@ def _ocr_bytes(data, suffix=".png"):
         f = os.path.join(tmp, "bild" + suffix)
         with open(f, "wb") as fh:
             fh.write(data)
-        return _run([OCR, f], 300)
+        return lesen.ocr(OCR, f)
 
 
 def _xps_text(path):
@@ -472,7 +473,7 @@ def _note_text(path):
                             fh.write(z.read(n))
                         t = _pdf_text(f)
                         if len(re.sub(r"\s", "", t)) < 80:
-                            t = _run([OCR, f, str(MAX_OCR_PAGES)], 900) if os.path.exists(OCR) else ""
+                            t = lesen.ocr(OCR, f, MAX_OCR_PAGES)
                         if t.strip():
                             teile.append("Eingebettetes PDF:\n" + t)
                 elif re.search(r"/Images/[^/]+\.(jpe?g|png)$", n, re.I):
@@ -537,11 +538,10 @@ def extract_text(path):
     t = ""
     if ext == ".pdf":
         t = _pdf_text(path)
-        if len(re.sub(r"\s", "", t)) < 80 and os.path.exists(OCR):
-            t = _run([OCR, path, str(MAX_OCR_PAGES)], 900)
+        if len(re.sub(r"\s", "", t)) < 200:      # Scan ohne oder mit unbrauchbarer Textebene: der längere Text gilt
+            t = max(t, lesen.ocr(OCR, path, MAX_OCR_PAGES), key=lambda x: len(re.sub(r"\s", "", x)))
     elif ext in {".jpg", ".jpeg", ".png", ".heic", ".tif", ".tiff", ".gif", ".bmp"}:
-        if os.path.exists(OCR):
-            t = _run([OCR, path], 300)
+        t = lesen.ocr(OCR, path)
     elif ext in {".docx", ".xlsx", ".pptx", ".ods"}:
         t = _office_xml(path, ext)
     elif ext == ".xps":

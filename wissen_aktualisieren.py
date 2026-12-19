@@ -29,6 +29,8 @@ def prepare(item):
     rel, full = item
     try:
         st = os.stat(full)
+        if os.path.splitext(rel)[1].lower() not in W.NAME_ONLY_EXT:
+            W.lesen.sicherstellen(full)
         digest = W.file_hash(full)
         ext = os.path.splitext(rel)[1].lower()
         text = W.extract_text(full) if ext not in W.NAME_ONLY_EXT else ""
@@ -183,6 +185,7 @@ def main():
         print(f"  Sicherung ins Drive geschrieben ({os.path.basename(W.backup(db))})")
     st = W.status(db)
     print("  Index: " + " · ".join(f"{k}: {v}" for k, v in st.items() if k != "index_datei" and not isinstance(v, (dict, list))))
+    return 1 if errors else 0      # nicht gelesene Dateien fehlen im Index und kommen beim nächsten Lauf wieder dran
 
 
 if __name__ == "__main__":
