@@ -142,6 +142,19 @@
     document.querySelectorAll("label.btn[tabindex], label[role=menuitem]").forEach((l) =>
       l.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); l.querySelector("input")?.click(); } }));
   }
+  // Opening a page brings the data up to date in the background; the page redraws itself if something new came in,
+  // but never while something is being typed (then the next opening shows it).
+  let edited = false;
+  document.addEventListener("input", () => { edited = true; }, true);
+  async function refreshData() {
+    if (!SECTION[location.pathname]) return;
+    try {
+      const r = await fetch("/api/refresh", { method: "POST" });
+      const n = r.ok ? await r.json() : {};
+      if ((n.new_transactions || n.files) && !edited) dispatchEvent(new Event("new-data"));
+    } catch { /* the page keeps showing the last known data */ }
+  }
+  addEventListener("load", refreshData);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();

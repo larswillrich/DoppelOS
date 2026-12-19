@@ -54,6 +54,18 @@ class Befunde(unittest.TestCase):
         q = G.sql(f"SELECT pfad, geprueft FROM quellen WHERE pfad='{p}'")["zeilen"]
         self.assertEqual(q, [[p, "text"]])
 
+    def test_apple_export(self):
+        import zipfile
+        downloads = self.drive + "/downloads"
+        os.makedirs(downloads)
+        self.assertIsNone(B.apple(downloads))
+        with zipfile.ZipFile(downloads + "/Export.zip", "w") as z:
+            z.writestr("apple_health_export/Export.xml", "<x/>")
+        with mock.patch.object(G, "apple_importieren", return_value={"export_vom": "2026-03-01"}):
+            self.assertTrue(B.apple(downloads))
+        with mock.patch.object(G, "apple_importieren", side_effect=H.Datenfehler("älter")):
+            self.assertFalse(B.apple(downloads))
+
 
 if __name__ == "__main__":
     unittest.main()

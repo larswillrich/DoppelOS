@@ -379,4 +379,5 @@ $("#addForm").addEventListener("submit", async (e) => {
   } catch (err) { toast(T("Could not add: ") + err.message, 6000); }
 });
 
+addEventListener("new-data", () => load().catch(() => {}));
 load().catch((e) => toast(T("Could not load: ") + e.message, 8000));

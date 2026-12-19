@@ -25,7 +25,8 @@
   "ablauf": {
     "nachlauf": [
       "{kern_python}",
-      "{modul}/befunde.py"
+      "{modul}/befunde.py",
+      "--apple"
     ]
   },
   "mcp": [

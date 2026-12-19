@@ -55,8 +55,7 @@
   "ablauf": {
     "abruf": "ablauf/abruf.sh",
     "nachlauf": [
-      "{modul}/ablauf/abruf.sh",
-      "dateien"
+      "{modul}/ablauf/nachlauf.sh"
     ]
   },
   "sicherung": {

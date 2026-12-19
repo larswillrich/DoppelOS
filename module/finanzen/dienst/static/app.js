@@ -294,5 +294,6 @@ if (params.get("connected")) {
 if (params.get("connect_error")) toast(T("Bank connection failed: ") + params.get("connect_error"));
 if (params.size) history.replaceState(null, "", "/");
 
+addEventListener("new-data", () => { refresh(); loadStatus(); });
 loadStatus();
 refresh();

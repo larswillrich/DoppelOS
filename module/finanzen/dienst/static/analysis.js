@@ -236,4 +236,5 @@ document.querySelectorAll(".ranges button").forEach((b) => b.addEventListener("c
 }));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.data && load());
 
+addEventListener("new-data", () => load().catch(() => {}));
 load().catch((e) => toast(T("Loading failed: ") + e.message, 10000));

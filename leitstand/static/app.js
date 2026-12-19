@@ -496,6 +496,18 @@ addEventListener("hashchange", () => {
   if (name === "graph" && aufraeumen?.hash) { aufraeumen.hash(q); return; }   // Stufenwechsel im Graph ohne Neuaufbau
   route();
 });
+// Frische Daten: Klick auf die schon offene Seite oder Rückkehr nach einer Pause zeichnet neu, ausser es wurde etwas eingegeben
+let eingegeben = false, wegSeit = 0;
+for (const typ of ["input", "eingabe-im-rahmen"]) addEventListener(typ, () => { eingegeben = true; }, true);
+addEventListener("hashchange", () => { eingegeben = false; });
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest?.('a[href^="#/"]');
+  if (a && a.getAttribute("href") === location.hash && ziel().name !== "graph") route();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { wegSeit = Date.now(); return; }
+  if (wegSeit && Date.now() - wegSeit > 5 * 60000 && !eingegeben && !["graph", "einstellungen"].includes(ziel().name)) route();
+});
 moduleLaden().finally(() => {
   // Symbole der Hauptnavigation, dieselben wie im Spotlight
   document.querySelectorAll("#hauptnav a").forEach((a) => a.insertAdjacentHTML("afterbegin", ikon(SEITEN.find(([, h]) => h === a.getAttribute("href"))?.[2]).s));

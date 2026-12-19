@@ -37,7 +37,7 @@ Modulen aus läuft.
                 "css": ["leitstand/seite.css"], "sprache_en": "leitstand/sprache-en.json"},
   "menueleiste": {"titel": "…", "titel_en": "…", "symbol": "SF-Symbol", "ziel": "#/beispiel", "hilfe": "…", "hilfe_en": "…"},
   "ablauf": {"abruf": "ablauf/abruf.sh"},   läuft im Ablagelauf neben dem Mail-Abruf; Exit 0 gut, 3 übersprungen, sonst Warnung
-            {"nachlauf": ["{kern_python}", "{modul}/x.py"]},   läuft im letzten Schritt nach der Analyse (z.B. Gesundheit: neue Befunde, Finanzen: neu abgelegte Kontoauszüge übernehmen)
+            {"nachlauf": ["{kern_python}", "{modul}/x.py"]},   läuft im letzten Schritt nach der Analyse (z.B. Gesundheit: neue Befunde, Finanzen: Kontoauszüge, Lohnabrechnungen und Vermögenswerte übernehmen)
   "sicherung": {"befehl": ["{kern_python}", "{modul}/x.py", "--sichern"], "wenn": "~/.local/share/…"},   nächtlich
   "eigene_dateien": ["~/.local/share/…"],   eigene Einstellungen, die die nächtliche Sicherung mitnimmt
   "haken": "haken.py", "tests": "tests"

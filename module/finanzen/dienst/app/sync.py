@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import date, timedelta
+import threading
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import backup, config, db
@@ -107,6 +108,26 @@ def sync_enable_banking(conn, history_from: str | None = None) -> list[dict]:
         except Exception as e:
             results.append({"source": "enablebanking", "bank": row["bank"], "status": f"error: {e}"})
     return results
+
+
+_refreshing = threading.Lock()
+BANK_EVERY = timedelta(hours=3)      # banks limit how often an app may ask per day
+
+
+def refresh() -> dict:
+    """When a page opens: new statement files always, the bank connection only if the last try is BANK_EVERY ago."""
+    if not _refreshing.acquire(blocking=False):      # several pages opened at once: one is enough
+        return {"new_transactions": 0, "files": 0}
+    try:
+        db.init()
+        with db.connect() as conn:
+            rows = conn.execute("SELECT finished_at, summary FROM sync_runs ORDER BY id DESC LIMIT 50").fetchall()
+        last = next((r["finished_at"] for r in rows if json.loads(r["summary"]).get("apis")), None)
+        fresh = last and datetime.now(timezone.utc) - datetime.fromisoformat(last) < BANK_EVERY
+        res = run(files_only=bool(fresh))
+        return {"new_transactions": res["new_transactions"], "files": len(res["files"])}
+    finally:
+        _refreshing.release()
 
 
 def run(files_only: bool = False) -> dict:

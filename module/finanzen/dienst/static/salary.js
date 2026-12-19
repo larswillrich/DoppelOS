@@ -359,4 +359,5 @@ $("#payslipFile").addEventListener("change", async (e) => {
   await load();
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => D?.months.length && renderAll());
+addEventListener("new-data", () => load().catch(() => {}));
 load().catch((e) => toast(tr`Could not load: ${e.message}`, 6000));

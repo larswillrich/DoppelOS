@@ -31,7 +31,8 @@ def ablage_version():
 async def _backup_after_changes(request, call_next):
     """Everything saved through the API ends up in the Drive backup a few seconds later (BACKUP_PATH)."""
     response = await call_next(request)
-    if request.method in ("POST", "PUT", "DELETE") and request.url.path.startswith("/api/") and response.status_code < 400:
+    if request.method in ("POST", "PUT", "DELETE") and request.url.path.startswith("/api/") \
+            and request.url.path != "/api/refresh" and response.status_code < 400:
         backup.schedule()
     return response
 
@@ -73,6 +74,12 @@ def _startup() -> None:
 @app.post("/api/sync")
 def run_sync():
     return sync.run()
+
+
+@app.post("/api/refresh")
+def refresh_on_open():
+    """Every page calls this after loading (nav.js) and redraws itself if something new came in."""
+    return sync.refresh()
 
 
 @app.post("/api/upload")

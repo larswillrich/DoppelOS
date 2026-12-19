@@ -637,4 +637,5 @@ document.addEventListener("click", async (e) => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.data && renderAll());
 
+addEventListener("new-data", () => load().catch(() => {}));
 load().catch((e) => toast(T("Loading failed: ") + e.message, 10000));

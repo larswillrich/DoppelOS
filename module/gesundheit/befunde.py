@@ -12,6 +12,7 @@ Ordner: Einstellung modul.gesundheit.befundordner (Liste, relativ zur Ablage). L
 Beim allerersten Lauf gilt der vorhandene Bestand als angesehen (--alle nimmt ihn mit).
 
     python befunde.py            neue Dokumente übernehmen        Exit 0 gut, 3 nichts zu tun, 1 Warnung
+    python befunde.py --apple    vorher einen neuen Apple-Health-Export aus Downloads einlesen (so ruft es der Ablagelauf auf)
     python befunde.py --zeigen   nur auflisten, was anstünde
     python befunde.py --erneut <pfad> …   Dokumente nochmals lesen (schon Erfasstes wird übersprungen bzw. ergänzt)
 """
@@ -255,7 +256,27 @@ def uebernehmen(pfad, a):
     return ", ".join(teile) or "nichts zu übernehmen", fehler
 
 
+def apple(downloads="~/Downloads"):
+    """Liegt ein Apple-Health-Export in Downloads, einlesen (ersetzt den vorigen). None = keiner da, sonst True = gut, False = Warnung."""
+    if not any(G._ist_export(p) for p in glob.glob(os.path.join(os.path.expanduser(downloads), "*.[zZ][iI][pP]"))):
+        return None
+    try:
+        r = G.apple_importieren(downloads=downloads)
+        print(f"  ✔ Apple-Health-Export vom {r['export_vom']} eingelesen")
+        return True
+    except H.Datenfehler as e:
+        print(f"  ⚠ Apple-Health-Export nicht eingelesen: {e}")
+        return False
+
+
 def main():
+    if "--apple" not in sys.argv or not os.path.exists(H.DB):
+        return befunde()
+    export, code = apple(), befunde()
+    return 1 if export is False else 0 if export and code == 3 else code
+
+
+def befunde():
     zeigen, alle = "--zeigen" in sys.argv, "--alle" in sys.argv
     if not os.path.exists(H.DB):
         print("Gesundheitsdatenbank fehlt – übersprungen.")
