@@ -21,6 +21,7 @@ PAKET_EXT = (".app", ".pages", ".numbers", ".key", ".rtfd", ".bundle", ".photosl
 INSTALLER_EXT = (".dmg", ".pkg", ".mpkg", ".iso")
 MIN_ALTER = 60
 HEALTH_ORDNER = "apple_health_export"
+ZU_JUNG, HEALTH_GRUND = "gerade erst geladen", "Apple-Health-Export, gehört in die Gesundheitsdatenbank"
 
 
 def ist_health_export(p):
@@ -43,6 +44,32 @@ def freier_name(ziel):
     return f"{stamm}_{i}{ext}"
 
 
+def kandidaten(quelle):
+    """Inhalt eines Ordners als (Pfad, Grund); Grund None = wird geholt, sonst warum nicht. Auch für die Prüfung auf neue Dateien (wissen/ablauf.py)."""
+    jetzt = time.time()
+    for dp, dn, fn in os.walk(quelle):
+        for d in sorted(dn):
+            if d.lower().endswith(PAKET_EXT):
+                yield os.path.join(dp, d), "macOS-Paket"
+            elif d == HEALTH_ORDNER:
+                yield os.path.join(dp, d), "Apple-Health-Export"
+        dn[:] = sorted(d for d in dn if not d.startswith(".") and d != HEALTH_ORDNER and not d.lower().endswith(PAKET_EXT))
+        for f in sorted(fn):
+            p = os.path.join(dp, f)
+            if f in SYSTEM_DATEIEN or f.startswith((".", "~$")) or not os.path.isfile(p) or os.path.islink(p):
+                continue
+            if f.lower().endswith(UNFERTIG_EXT):
+                yield p, "Download unfertig"
+            elif f.lower().endswith(INSTALLER_EXT):
+                yield p, "Installer"
+            elif jetzt - os.path.getmtime(p) < MIN_ALTER:
+                yield p, ZU_JUNG
+            elif ist_health_export(p):
+                yield p, HEALTH_GRUND
+            else:
+                yield p, None
+
+
 def holen(quelle, dry=False):
     """Alles Brauchbare aus einem Ordner nach Input/ verschieben."""
     titel = os.path.basename(quelle)
@@ -50,37 +77,17 @@ def holen(quelle, dry=False):
         print(f"  {titel}: Ordner nicht gefunden, übersprungen ({E.kurz(quelle)}).")
         return
     verschoben, ausgelassen, geleert = [], [], set()
-    jetzt = time.time()
-    for dp, dn, fn in os.walk(quelle):
-        for d in sorted(dn):
-            if d.lower().endswith(PAKET_EXT):
-                ausgelassen.append((os.path.join(dp, d), "macOS-Paket"))
-            elif d == HEALTH_ORDNER:
-                ausgelassen.append((os.path.join(dp, d), "Apple-Health-Export"))
-        dn[:] = sorted(d for d in dn if not d.startswith(".") and d != HEALTH_ORDNER and not d.lower().endswith(PAKET_EXT))
-        for f in sorted(fn):
-            p = os.path.join(dp, f)
-            if f in SYSTEM_DATEIEN or f.startswith((".", "~$")) or not os.path.isfile(p) or os.path.islink(p):
-                continue
-            if f.lower().endswith(UNFERTIG_EXT):
-                ausgelassen.append((p, "Download unfertig"))
-                continue
-            if f.lower().endswith(INSTALLER_EXT):
-                ausgelassen.append((p, "Installer"))
-                continue
-            if jetzt - os.path.getmtime(p) < MIN_ALTER:
-                ausgelassen.append((p, "gerade erst geladen"))
-                continue
-            if ist_health_export(p):
-                ausgelassen.append((p, "Apple-Health-Export, gehört in die Gesundheitsdatenbank"))
-                continue
-            ziel = freier_name(os.path.join(INPUT, os.path.relpath(p, quelle)))
-            if not dry:
-                os.makedirs(os.path.dirname(ziel), exist_ok=True)
-                shutil.move(p, ziel)
-                if dp != quelle:
-                    geleert.add(dp)
-            verschoben.append((p, ziel))
+    for p, grund in list(kandidaten(quelle)):
+        if grund:
+            ausgelassen.append((p, grund))
+            continue
+        ziel = freier_name(os.path.join(INPUT, os.path.relpath(p, quelle)))
+        if not dry:
+            os.makedirs(os.path.dirname(ziel), exist_ok=True)
+            shutil.move(p, ziel)
+            if os.path.dirname(p) != quelle:
+                geleert.add(os.path.dirname(p))
+        verschoben.append((p, ziel))
 
     # Unterordner, die durch das Verschieben leer geworden sind, entfernen (tiefste zuerst); der Ordner selbst bleibt.
     for d in sorted(geleert, key=len, reverse=True):

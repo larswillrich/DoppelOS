@@ -6,6 +6,7 @@ import { seiteBibliothek, seiteSuche, seiteFristen, seiteZiele } from "/seiten.j
 import { seiteZeit } from "/zeitseite.js";
 import { seiteTodos } from "/todosseite.js";
 import { seiteEinstellungen } from "/einstellungenseite.js";
+import { ablaufStarten } from "/ablauf.js";
 import { T, tr, vorlage, ENGLISCH, spracheWechseln, spracheSetzen, spracheUebernehmen, seiteUebersetzen, ZAHL } from "/sprache.js";
 
 class Roh { constructor(s) { this.s = s; } }
@@ -513,4 +514,9 @@ moduleLaden().finally(() => {
   document.querySelectorAll("#hauptnav a").forEach((a) => a.insertAdjacentHTML("afterbegin", ikon(SEITEN.find(([, h]) => h === a.getAttribute("href"))?.[2]).s));
   pilleSetzen(true);
   route();
+  ablaufStarten((erzwingen) => {
+    if (!erzwingen && (eingegeben || ["graph", "einstellungen"].includes(ziel().name))) return false;
+    route();
+    return true;
+  });
 });

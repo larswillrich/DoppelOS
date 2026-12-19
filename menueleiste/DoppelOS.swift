@@ -17,6 +17,8 @@ let PROFILBILD = (EINSTELLUNGEN as NSString).deletingLastPathComponent + "/profi
 let STATUS = ProcessInfo.processInfo.environment["ABLAGE_STATUS"] ?? HOME + "/.local/share/wissen/ablage_status.json"
 let AUSGABE = ProcessInfo.processInfo.environment["ABLAGE_AUSGABE"] ?? HOME + "/.local/share/wissen/ablage_ausgabe.log"
 
+let ANFRAGE = (STATUS as NSString).deletingLastPathComponent + "/ablage_anfrage"     // legt die Website an, wenn neue Dateien warten (wissen/ablauf.py)
+
 let SCHRITTE: [(titel: String, symbol: String)] = [
     ("Mails & Finanzen abrufen", "envelope.badge"),
     ("Dateien einsortieren", "tray.full"),
@@ -121,7 +123,7 @@ final class Modell: ObservableObject {
 
     init() {
         lesen()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.lesen() }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.lesen(); self?.anfragePruefen() }
     }
 
     func lesen() {
@@ -188,6 +190,13 @@ final class Modell: ObservableObject {
     }
 
     // MARK: Start / Abbruch
+
+    /// Die Website bittet um einen Lauf: Datei wegnehmen und starten; eine liegen gebliebene (älter als 20 s) zählt nicht mehr.
+    func anfragePruefen() {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: ANFRAGE), let am = a[.modificationDate] as? Date else { return }
+        try? FileManager.default.removeItem(atPath: ANFRAGE)
+        if Date().timeIntervalSince(am) < 20 { starten() }
+    }
 
     func starten() {
         guard !laeuft else { return }

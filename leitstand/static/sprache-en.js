@@ -1,6 +1,15 @@
 // Wörterbuch Deutsch → Englisch für die Oberfläche (benutzt von /sprache.js). Nur allgemeine Begriffe, nichts Persönliches.
 // {} = eingesetzter Wert, {1} {0} = andere Reihenfolge, "kontext|Wort" = Bedeutung nur in diesem Zusammenhang.
 export const EN = {
+  // ---- Ablagelauf (Fortschrittskarte)
+  "Fortschritt der Ablage": "Filing progress", "Verkleinern": "Minimise", "Details zeigen": "Show details", "Seite aktualisieren": "Refresh page",
+  "Ablage startet …": "Filing is starting …", "Neue Dateien gefunden": "New files found", "Ablage läuft": "Filing in progress", "{} neue Dokumente": "{} new documents", "1 neues Dokument": "1 new document",
+  "noch etwa {} min": "about {} min left", "gleich fertig": "almost done", "Dauer {}": "Took {}",
+  "Alles auf dem neuesten Stand": "Everything is up to date", "Fertig, etwas ist offen": "Done, something is left", "Ablage abgebrochen": "Filing cancelled", "Ablage nicht gestartet": "Filing not started",
+  "Die Menüleisten-App läuft nicht": "The menu bar app is not running", "Öffne sie aus dem Ordner Programme, dann startet die Ablage beim nächsten Seitenaufruf.": "Open it from the Applications folder; filing then starts the next time you open a page.",
+  "Neue Mails und Bankbuchungen werden geholt": "Fetching new mail and bank transactions", "Dokumente werden gelesen und abgelegt": "Reading and filing documents",
+  "Inhalte werden durchsuchbar gemacht": "Making the contents searchable", "Werte, Fristen und Zusammenhänge werden eingetragen": "Entering figures, deadlines and connections",
+  "Du kannst weiterarbeiten. Die Seite aktualisiert sich danach von selbst.": "You can keep working. The page refreshes itself afterwards.",
   // ---- Module (Einstellungen)
   "{} Braucht: {}.": "{} Needs: {}.", "Das Modul „Mail und Kalender“ ist aus.": "The “Mail and calendar” module is off.",
   // ---- Eigene To-dos

@@ -8,7 +8,8 @@ eigene To-do-Liste (todos.py), die Einstellungen samt Profilbild (einstellungen.
     /modul/<id>/<datei>      Dateien aus module/<id>/leitstand/ (nur .js, .css, .json, Bilder)
     /api/<id>/<was>          GET → haken.api(was, q, db), POST → haken.api_post(was, daten)
     /modul-datei/<id>        haken.datei(q): lokale Datei des Moduls (z.B. Aufnahmen neben der Gesundheitsdatenbank)
-Modelle oder die Ablage startet die Website nicht; Google, CDNs oder andere externe Dienste ruft sie nicht auf.
+Warten neue Dateien, bittet die Website beim Öffnen die Menüleisten-App um einen Ablagelauf und zeigt seinen Fortschritt (ablauf.py).
+Selbst startet sie weder Modelle noch Läufe; Google, CDNs oder andere externe Dienste ruft sie nicht auf.
 Einzige weitere lokale Verbindung: Ollama (127.0.0.1) für die Bedeutungssuche.
 """
 import sys
@@ -27,6 +28,7 @@ import graph as G  # noqa: E402
 import kategorien as K  # noqa: E402
 import module as M  # noqa: E402
 import todos  # noqa: E402
+import ablauf  # noqa: E402
 import einrichtung
 import pakete  # noqa: E402
 import mcp_liste  # noqa: E402
@@ -781,6 +783,8 @@ class Handler(BaseHTTPRequestHandler):
     def _api(self, was, q):
         if was == "graph":
             return self._json(gecached("graph_json", lambda: json.dumps(gecached("graph", graph_daten), ensure_ascii=False).encode()), roh=True)
+        if was == "ablage":          # Stand des Ablagelaufs für die Fortschrittskarte (ablauf.js)
+            return self._json(ablauf.stand())
         if was == "profil":          # Kopfzeile jeder Seite
             return self._json(profil())
         if was == "einstellungen":
@@ -862,6 +866,8 @@ class Handler(BaseHTTPRequestHandler):
             d = json.loads(self.rfile.read(laenge) or b"{}")
             if pfad in ("/api/einstellungen", "/api/einrichten", "/api/profilbild", "/api/sprache", "/api/mcp"):
                 return self._einstellungen(pfad[5:], d)
+            if pfad == "/api/ablage_pruefen":
+                return self._json(ablauf.pruefen())
             if pfad == "/api/frist":
                 return self._frist(d)
             if pfad == "/api/finder":
