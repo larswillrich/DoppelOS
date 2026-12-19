@@ -32,6 +32,14 @@ Code der Ablage/Wissensdatenbank. Überblick in `README.md`, Aufbau und Regeln i
   (`module/finanzen/leitstand/finanzseite.js`, Gegenstück `module/finanzen/dienst/static/nav.js`). Direkt geöffnete Finanzseiten springen in den Leitstand, ausser er läuft nicht.
   Farben, Schatten, Radien und Hintergrund beider Oberflächen stehen nur in `leitstand/static/design.css` (die Finanz-App liefert sie unter `/static/design.css` aus);
   neue Finanzbereiche in beiden Listen eintragen.
-- Das Repository ist öffentlich: Jeder Push ist sofort für alle sichtbar. Vor jedem Push `tests/test_neutral.py` laufen lassen; nie Daten,
-  Namen oder Beispiele aus echten Dokumenten hochladen. Der Leitstand und alle Dienste bleiben auf 127.0.0.1.
+- **Zwei Bereiche, ein Code.** Öffentlich ist dieses Repository: allgemeiner Code für alle. Persönlich ist alles ausserhalb:
+  Einstellungen (`~/.local/share/doppelos/`), eigene Wissenspakete (`DOPPELOS_PAKETE`), `privat.txt`, `.env`, Lohnabrechnungs-Layouts,
+  Händlerregeln und alle Daten. Was nur für eine Person gilt, wird eine Einstellung, ein Paket oder eine Datei dort, nie ein Sonderfall im Code.
+  Die eigene Installation läuft direkt aus diesem Repository; es gibt keine zweite, persönliche Fassung des Codes.
+- **Jeder Commit wird veröffentlicht.** Mit `git config doppelos.autopush true` lädt `.githooks/post-commit` jeden Commit auf `main` sofort
+  nach GitHub (Protokoll `~/.local/share/doppelos/autopush.log`, bei Fehlern eine Mitteilung). Vorher prüft `.githooks/pre-push` jeden neuen
+  Commit mit `tests/test_neutral.py` und bricht bei Persönlichem ab. Also: Änderungen committen, sobald sie laufen und die Tests grün sind;
+  nie Daten, Namen oder Beispiele aus echten Dokumenten committen, auch nicht kurz, denn Zwischencommits werden mitveröffentlicht.
+  Hält der Haken einen Commit auf: Stelle neutral machen und die noch nicht veröffentlichten Commits mit `git reset --soft origin/main`
+  neu zusammenfassen. Nie `--no-verify`. Der Leitstand und alle Dienste bleiben auf 127.0.0.1.
 - Änderungen an Seiten ohne eigene Daten ansehen: `demo/demo.py` (Port 18787, eigener Benutzerordner). Der Port der Finanz-App ist immer der des Leitstands minus 787.

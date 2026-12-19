@@ -1,0 +1,20 @@
+#!/bin/zsh
+# Nach jedem Commit auf main: automatisch nach GitHub hochladen, wenn eingeschaltet (git config doppelos.autopush true).
+# Der Haken pre-push prüft vorher jeden Commit auf Persönliches. Ergebnis in ~/.local/share/doppelos/autopush.log,
+# bei einem Fehler zusätzlich eine Mitteilung von macOS.
+[[ $(git config --bool doppelos.autopush) == true ]] || exit 0
+[[ $(git rev-parse --abbrev-ref HEAD) == main ]] || exit 0
+LOG=$HOME/.local/share/doppelos/autopush.log
+mkdir -p "${LOG:h}"
+(
+  {
+    echo "── $(date '+%Y-%m-%d %H:%M:%S') $(git log -1 --format='%h %s')"
+    if git push -q origin main 2>&1; then
+      echo "✔ veröffentlicht"
+    else
+      echo "✘ nicht veröffentlicht"
+      osascript -e 'display notification "Der letzte Commit wurde nicht veröffentlicht. Details: ~/.local/share/doppelos/autopush.log" with title "DoppelOS: Push abgebrochen"' 2>/dev/null
+    fi
+  } >>"$LOG" 2>&1
+) &!
+exit 0

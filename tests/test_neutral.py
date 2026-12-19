@@ -15,9 +15,21 @@ REGELN = {
 IBAN = re.compile(r"\b(?:CH|DE|LT|AT)\d{2}(?: ?[A-Z0-9]{4}){3,6}(?: ?[A-Z0-9]{1,3})?\b")
 
 
+STAND = os.environ.get("DOPPELOS_PRUEFEN_STAND")       # ein Commit statt der Arbeitskopie (Haken vor dem Push, .githooks/pre-push)
+
+
+def _relevant(n):
+    return n and "/vendor/" not in n and not n.endswith((".lock", ".png", ".ico", ".jpg")) and n != "tests/test_neutral.py"
+
+
 def dateien():
+    if STAND:
+        for n in subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", STAND], cwd=REPO, text=True).split("\0"):
+            if _relevant(n):
+                yield n, subprocess.run(["git", "show", f"{STAND}:{n}"], cwd=REPO, capture_output=True).stdout.decode("utf-8", "replace")
+        return
     for n in subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO, text=True).split("\0"):
-        if n and "/vendor/" not in n and not n.endswith((".lock", ".png", ".ico", ".jpg")) and n != "tests/test_neutral.py" and os.path.isfile(os.path.join(REPO, n)):
+        if _relevant(n) and os.path.isfile(os.path.join(REPO, n)):
             with open(os.path.join(REPO, n), encoding="utf-8", errors="replace") as f:
                 yield n, f.read()
 

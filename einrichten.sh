@@ -5,6 +5,7 @@ set -e
 cd "${0:A:h}"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 VENV=~/.local/share/wissen/venv
+[[ -d .git ]] && git config core.hooksPath .githooks      # vor jedem Push: Prüfung auf Persönliches (.githooks/pre-push)
 
 if ! xcode-select -p >/dev/null 2>&1; then
     xcode-select --install || true
