@@ -54,6 +54,18 @@ def test_sync_imports_inbox_once(tmp_data):
         assert conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0] == 8
 
 
+def test_files_only_imports_statements_without_bank_api(tmp_data, monkeypatch):
+    def no_api(*a, **k):
+        raise AssertionError("bank API called")
+
+    monkeypatch.setattr(sync, "sync_enable_banking", no_api)
+    assert sync.run(files_only=True)["files"] == []
+    (config.INBOX_DIR / "ubs.xml").write_bytes((FIX / "ubs_camt053_sample.xml").read_bytes())
+    first = sync.run(files_only=True)
+    assert first["files"][0]["status"] == "imported" and first["new_transactions"] > 0
+    assert sync.run(files_only=True)["files"] == []
+
+
 def test_ubs_pdf_text_parses_fee_rows_page_breaks_and_self_checks():
     from app.connectors import ubs_pdf
     text = (FIX / "ubs_pdf_sample.txt").read_text()

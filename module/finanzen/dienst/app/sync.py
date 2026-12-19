@@ -109,11 +109,15 @@ def sync_enable_banking(conn, history_from: str | None = None) -> list[dict]:
     return results
 
 
-def run() -> dict:
+def run(files_only: bool = False) -> dict:
+    """files_only: read new statement files, no bank API call (filing run, after new documents have been filed)."""
     db.init()
     with db.connect() as conn:
         started = db.now_iso()
-        summary = {"files": scan_watch_dirs(conn), "apis": sync_enable_banking(conn)}
+        files = scan_watch_dirs(conn)
+        if files_only and not files:
+            return {"files": [], "apis": [], "new_transactions": 0}
+        summary = {"files": files, "apis": [] if files_only else sync_enable_banking(conn)}
         summary["new_transactions"] = sum(
             r.get("new_transactions", 0) for r in summary["files"] + summary["apis"]
         )

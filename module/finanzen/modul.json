@@ -53,7 +53,11 @@
     "hilfe_en": "Open finances: plan, accounts, spending, assets, salary"
   },
   "ablauf": {
-    "abruf": "ablauf/abruf.sh"
+    "abruf": "ablauf/abruf.sh",
+    "nachlauf": [
+      "{modul}/ablauf/abruf.sh",
+      "dateien"
+    ]
   },
   "sicherung": {
     "name": "Finanzen",

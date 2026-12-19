@@ -163,7 +163,7 @@ while IFS= read -r zeile; do
   name=$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["name"])' "$zeile")
   befehl=("${(@f)$(python3 -c 'import json,sys;print("\n".join(json.loads(sys.argv[1])["befehl"]))' "$zeile")}")
   echo "── $name"
-  caffeinate -i "${befehl[@]}"
+  MIT_FINANZEN=$MIT_FINANZEN caffeinate -i "${befehl[@]}"
   nc=$?
   (( nc == 0 || nc == 3 )) || { nachlauf_ok=0; protokoll "⚠ Nachlauf $name · Exit $nc"; }
 done < <(python3 "$REPO"/wissen/module.py nachlauf)

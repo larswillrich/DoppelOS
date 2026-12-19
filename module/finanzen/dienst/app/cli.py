@@ -1,4 +1,4 @@
-"""Small CLI: `uv run python -m app.cli sync` | `backfill <YYYY-MM-DD>` | `backup` | `aspsps <COUNTRY>` | `payslips <pdf…>`
+"""Small CLI: `uv run python -m app.cli sync` | `files` (new statement files only, no bank API) | `backfill <YYYY-MM-DD>` | `backup` | `aspsps <COUNTRY>` | `payslips <pdf…>`
 | `texts` (own texts without a German version) | `texts <file.json>` (store German versions, see texts.py)"""
 import json
 import sys
@@ -10,6 +10,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "sync"
     if cmd == "sync":
         print(json.dumps(sync.run(), indent=2, ensure_ascii=False))
+    elif cmd == "files":
+        print(json.dumps(sync.run(files_only=True), indent=2, ensure_ascii=False))
     elif cmd == "backfill":  # one-off: re-read the whole Revolut history from a date (duplicates are skipped)
         db.init()
         with db.connect() as conn:
