@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(os.path.abspath(__file__).rsplit(os.sep + "modul
 import module as _module  # noqa: E402
 _module.einhaengen(alle_module=True)   # Ordner der Module, z.B. anschluesse/
 import tesla_api as T  # noqa: E402
+import kilometer as K  # noqa: E402
 from pfade import E, EINGANG  # noqa: E402
 from dateien import frei  # noqa: E402
 from pfade import DRIVE  # noqa: E402
@@ -74,6 +75,11 @@ def fahrzeugstatus(vin: str = "", live: bool = False) -> dict:
             raise ValueError("Keine gespeicherten Werte vorhanden. Mit live=True versuchen.") from None
         raise
     s = _status(d.get("response") or {})
+    if s.get("kilometerstand"):           # für den Kilometerplan (Leitstand → Mobilität), Abfrage ist ohnehin bezahlt
+        try:
+            K.stand_speichern(f"vin:{vin}", s["kilometerstand"], "tesla")
+        except Exception:
+            pass
     if "kilometerstand" not in s:
         s["hinweis"] = "Kilometerstand nur mit live=True, wenn das Auto wach ist"
     return s

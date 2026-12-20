@@ -5,6 +5,7 @@ ORDNER = tempfile.mkdtemp(prefix="doppelos-test-")
 atexit.register(shutil.rmtree, ORDNER, ignore_errors=True)
 os.environ["DOPPELOS_EINSTELLUNGEN"] = os.path.join(ORDNER, "einstellungen.json")
 os.environ.pop("ABLAGE_DRIVE", None)
+os.environ["DOPPELOS_KILOMETER"] = os.path.join(ORDNER, "kilometer.sqlite")   # Kilometerstände (module/mobilitaet/kilometer.py)
 with open(os.environ["DOPPELOS_EINSTELLUNGEN"], "w", encoding="utf-8") as f:
     json.dump({"eingerichtet": True,
                "profil": {"name": "Lea-Marie Muster", "rufname": "Lea", "ort": "Bern, Schweiz", "haushalt": ["Max Muster"]},

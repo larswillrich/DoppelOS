@@ -2,7 +2,7 @@
   "id": "mobilitaet",
   "name": "Mobilität",
   "name_en": "Mobility",
-  "beschreibung": "Fahrzeuge mit Leasing, Versicherung, Werkstatt, Bussen und Fristen aus dem Graph. Anschluss: Tesla (freiwillig, nur lesend).",
+  "beschreibung": "Fahrzeuge mit Leasing, Versicherung, Werkstatt, Bussen und Fristen aus dem Graph, Kosten je Monat und Kilometer-Kontingent bei Leasing. Anschluss: Tesla (freiwillig, nur lesend).",
   "standard": true,
   "reihenfolge": 30,
   "haken": "haken.py",
@@ -47,6 +47,15 @@
   "tests": "tests",
   "en": {
     "name": "Mobility",
-    "beschreibung": "Vehicles with leasing, insurance, garage, fines and deadlines from the graph. Connection: Tesla (optional, read-only)."
+    "beschreibung": "Vehicles with leasing, insurance, garage, fines and deadlines from the graph, costs per month and mileage allowance for leases. Connection: Tesla (optional, read-only)."
+  },
+  "sicherung": {
+    "name": "Kilometerstände",
+    "wenn": "~/.local/share/doppelos/mobilitaet/kilometer.sqlite",
+    "befehl": [
+      "{kern_python}",
+      "{modul}/kilometer.py",
+      "--sichern"
+    ]
   }
 }

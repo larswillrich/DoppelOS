@@ -171,7 +171,12 @@ def tesla_eingerichtet():
     return schluesselbund.vorhanden("wissen-tesla")
 
 
+def kilometerplaene(db, f=None):
+    import kilometer as K
+    return K.plaene(db, f if f is not None else fahrzeuge(db), lambda eid, typ: _eigenschaften(db, eid, typ, 200))
+
+
 def uebersicht(db, mit_zahlungen=None):
     f = fahrzeuge(db, mit_zahlungen)
-    return {"fahrzeuge": f, "kosten": gesamtkosten(f), "heute": datetime.date.today().isoformat(), "tesla": tesla_eingerichtet(),
+    return {"fahrzeuge": f, "kosten": gesamtkosten(f), "kilometer": kilometerplaene(db, f), "heute": datetime.date.today().isoformat(), "tesla": tesla_eingerichtet(),
             "tesla_mcp": os.path.join(os.path.dirname(os.path.abspath(__file__)), "anschluesse", "tesla_mcp.py")}

@@ -3,6 +3,7 @@
 // Aufbau: Kennzahlen · Fahrzeugkarten (im Einsatz) · Kosten je Monat · Zeitstrahl · Angebote und Vergleiche · ruhende und frühere Fahrzeuge.
 import { api, html, zeichne, aktuell, datum, entLink } from "/app.js";
 import { T, tr, ZAHL } from "/sprache.js";
+import { kilometerTeil } from "./kilometer.js";
 
 const ART = { finanzierung: "Leasing und Kredit", versicherung: "Versicherung", laden: "Laden", werkstatt: "Werkstatt und Service", verkehr: "Verkehrsamt und Steuer", sonstiges: "Weiteres" };
 const STATUS = { aktuell: ["aktuell", "läuft"], endet_bald: ["bald", "endet bald"], ehemalig: ["ehemalig", "früher"], unklar: ["", "unklar"] };
@@ -176,6 +177,7 @@ export default async function seiteMobilitaet(main, q, t) {
       ${kachel(T("Laufende Verträge"), laufend, T("Leasing, Versicherung, Abos"), "vertrag", "var(--t-Vertrag)")}
       ${kachel(T("Nächste Frist"), naechste ? datum(naechste.datum) : "–", naechste ? kurz(naechste.was, 70) : tr`${offen.length} offen ohne Datum`, "uhr", naechste ? "var(--warn)" : "var(--kante)")}
     </div>
+    <div class="mo-km-teil" data-km-teil></div>
     ${imEinsatz.length ? html`<div class="mo-karten">${imEinsatz.map((f) => fahrzeugKarte(f, heute))}</div>`
       : html`<section class="panel"><p class="leer">Kein laufendes Fahrzeug im Graph. Fahrzeuge erkennt der Graph als Einträge im Bereich Mobilität.</p></section>`}
     ${k ? html`<section class="panel"><div class="panelkopf"><h2>Kosten je Monat</h2><span class="leise-text klein zahlen">${tr`24 Monate: ${geld(k.summe_24, k.waehrung)} · 12 Monate: ${geld(k.summe_12, k.waehrung)}`}</span></div>
@@ -188,4 +190,5 @@ export default async function seiteMobilitaet(main, q, t) {
       ${frueher.length ? html`<details><summary>${tr`Frühere Fahrzeuge (${frueher.length})`}</summary>${frueher.map((f) => kurzZeile(f, status(f.zeit)))}</details>` : ""}
     </section>` : ""}
   </div>`);
+  kilometerTeil(main.querySelector("[data-km-teil]"), d.kilometer);
 }
