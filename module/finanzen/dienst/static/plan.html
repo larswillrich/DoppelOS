@@ -66,8 +66,13 @@
         <div class="calcresult">
           <div class="chartbox wf"><canvas id="waterfall"></canvas></div>
           <div class="move">
-            <div><div class="lbl">Transfer to the everyday account now</div><div class="big" id="calcMove">—</div><div class="muted" id="calcNote"></div></div>
-            <button class="btn ghost" id="calcCopy" title="Copy amount">Copy</button>
+            <div class="moverow"><div><div class="lbl" id="calcMoveLbl">Transfer to the everyday account now</div><div class="big" id="calcMove">—</div></div>
+              <button class="btn ghost" id="calcCopy" title="Copy amount">Copy</button></div>
+            <div class="muted" id="calcNote"></div>
+            <div class="moverow split" id="calcSplit">
+              <div><div class="lbl" id="calcFixedLbl"></div><div class="big" id="calcFixed">—</div><div class="muted" id="calcFixedNote"></div></div>
+              <div><div class="lbl">Free to spend or save</div><div class="big" id="calcFree">—</div><div class="muted" id="calcFreeNote"></div></div>
+            </div>
           </div>
         </div>
       </div>

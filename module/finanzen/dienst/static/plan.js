@@ -145,6 +145,13 @@ function calcValues() {
   const move = amount - pending - openSum - t.reserve_now - state.buffer;
   return { amount, pending, typed: typed !== "", open, openSum, move, reserve: t.reserve_now, buffer: state.buffer };
 }
+// What the money on the everyday account is for: the fixed costs of this salary cycle (loans included), the rest is free.
+// Money already moved in this cycle counts too, so the free amount stays the same before and after the transfer.
+function freeAfterAll(v, salary) {
+  const b = state.data.budget, moved = state.data.today.moved_to_spending || 0;
+  const fixed = b.spending_costs + b.loan_base;
+  return { fixed, moved, free: moved + v.move + salary - fixed };
+}
 function renderCalc() {
   const t = state.data.today;
   if (!renderCalc.done) { initCalc(); renderCalc.done = true; }
@@ -195,6 +202,17 @@ function updateCalc() {
   box.classList.toggle("short", v.move < 0);
   $("#calcMove").textContent = fmt2(Math.max(v.move, 0));
   const salaryLater = !$("#calcSalary").checked && t.salary_expected;
+  const f = freeAfterAll(v, salaryLater || 0);
+  $("#calcMoveLbl").textContent = tr`Transfer to ${SPEND()} now`;
+  $("#calcFixedLbl").textContent = tr`Needed on ${SPEND()} for fixed costs`;
+  $("#calcFixed").textContent = fmt2(f.fixed);
+  $("#calcFixedNote").textContent = T("taxes, loans, subscriptions … of this salary cycle");
+  $("#calcFree").textContent = fmt2(f.free);
+  // the card's subscriptions are listed, but no card bill is planned: it still comes out of the free amount
+  const cardOpen = state.data.items.some((i) => i.active && i.kind === "card")
+    && !state.data.items.some((i) => i.active && i.kind === "monthly" && i.account === "main" && !state.groupOf[i.id]);
+  $("#calcFreeNote").textContent = [T("after all fixed costs"), f.moved ? tr`${fmt2(f.moved)} already moved is included` : "",
+    salaryLater ? T("expected salary is included") : "", cardOpen ? T("the credit card bill still comes off") : ""].filter(Boolean).join(" · ");
   $("#calcNote").textContent = v.move < 0
     ? tr`${MAIN()} is short by ${fmt2(-v.move)} – move this from ${SPEND()} to ${MAIN()}.`
     : (v.pending ? tr`${fmt2(v.pending)} already paid by you but not debited yet is taken off. ` : "")

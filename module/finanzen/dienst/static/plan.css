@@ -197,13 +197,16 @@ main.fm { grid-template-columns: minmax(0, 1fr); }
 .paybtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .paybtns .btn { justify-content: center; }
 .calcbtns { display: flex; gap: 8px; margin-top: 4px; }
 .chartbox.wf { height: 300px; }
-.move { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 18px;
+.move { margin-top: 12px; padding: 14px 18px;
         border-radius: 14px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 62%, var(--series-7))); color: #fff; }
 .move .lbl { font-size: 14px; font-weight: 600; opacity: .95; }
 .move .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .move .muted { color: rgba(255,255,255,.85); }
 .move .btn { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); color: #fff; }
 .move.short { background: var(--neg); }
+.moverow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.moverow.split { align-items: flex-start; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.3); }
+.moverow.split > div { flex: 1 1 200px; min-width: 0; } .moverow.split .big { font-size: 26px; }
 @media (max-width: 900px) { .calcgrid { grid-template-columns: 1fr; } }
 
 /* ---------------------------------------------------------------- movable tiles */

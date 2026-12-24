@@ -25,6 +25,9 @@ const DE = {
   "Slip of an earlier month: account and reference stay the same, the text of the old month is left out.": "Schein eines früheren Monats: Konto und Referenz bleiben gleich, der Text des alten Monats fällt weg.",
   "Have you paid?": "Hast du bezahlt?", "Not yet": "Noch nicht", "Yes, paid": "Ja, bezahlt", "{}: marked as paid.": "{}: als bezahlt vermerkt.", "Marked as not paid.": "Wieder als offen vermerkt.",
   "The payment slip has changed. Please reload the page.": "Der Einzahlungsschein hat gewechselt. Bitte lade die Seite neu.",
+  "Transfer to {} now": "Jetzt auf {} übertragen", "Needed on {} for fixed costs": "Davon für Fixkosten auf {}", "after all fixed costs": "nach allen Fixkosten",
+  "taxes, loans, subscriptions … of this salary cycle": "Steuern, Kredite, Abos … bis zum nächsten Gehalt", "{} already moved is included": "schon übertragene {} sind eingerechnet",
+  "expected salary is included": "erwartetes Gehalt ist eingerechnet", "the credit card bill still comes off": "die Kreditkartenrechnung geht noch ab",
   "Transfer to the everyday account now": "Jetzt aufs Alltagskonto übertragen", "Salary account forecast": "Prognose Lohnkonto", "Salary account, day by day": "Lohnkonto, Tag für Tag",
   "Projected from your plan: salary in, bills out. Everything above the dashed line can go to the everyday account.":
     "Aus deinem Plan berechnet: Gehalt herein, Rechnungen hinaus. Was über der gestrichelten Linie liegt, kann aufs Alltagskonto.",
