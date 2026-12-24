@@ -194,8 +194,8 @@ def pick(slips: list[dict], bookings: list[tuple[str, float]], marked: set[int],
     if s["standing"] == 0 or not (s["standing"] or len(same) > 1):
         return None
     lines = s["payload"].split("\n")[:31]
-    if len({x["amount"] for x in same}) > 1:
-        lines[18] = ""
+    if len({x["amount"] for x in same}) > 1 and not (planned and s["amount"] and abs(s["amount"] - planned) < 0.01):
+        lines[18] = ""   # the amount varies; the latest one is only kept when the plan says the same
     lines[29] = ""       # text of the old month; the reference is what the creditor books by
     return {**s, **parse("\n".join(lines)), "reused": True, "new_account": len(ibans) > 1 and len(same) == 1}
 

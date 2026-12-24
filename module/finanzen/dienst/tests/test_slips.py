@@ -71,6 +71,7 @@ def test_same_reference_every_month_is_reused_without_the_old_month():
     assert s["reused"] and s["amount"] == 2000 and s["message"] == "" and "//S1" not in s["payload"] and S.parse(s["payload"])
     slips = [_slip(1, "2026-09-05", amount="50.80"), _slip(2, "2026-10-05", amount="44.90")]
     assert S.pick(slips, [("2026-10-09", 44.9)], set(), START)["amount"] is None    # differs from bill to bill
+    assert S.pick(slips, [("2026-10-09", 44.9)], set(), START, planned=44.9)["amount"] == 44.9     # the plan says the same
     assert S.pick([_slip(1, "2025-01-05", standing=1)], [], set(), START)["reused"]
     assert S.pick([_slip(1, "2025-01-05")], [], set(), START) is None
 
