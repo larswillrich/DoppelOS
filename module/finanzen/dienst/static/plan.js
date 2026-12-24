@@ -202,11 +202,12 @@ function updateCalc() {
   box.classList.toggle("short", v.move < 0);
   $("#calcMove").textContent = fmt2(Math.max(v.move, 0));
   const salaryLater = !$("#calcSalary").checked && t.salary_expected;
-  const f = freeAfterAll(v, salaryLater || 0);
+  const f = freeAfterAll(v, salaryLater || 0), b = state.data.budget;
   $("#calcMoveLbl").textContent = tr`Transfer to ${SPEND()} now`;
   $("#calcFixedLbl").textContent = tr`Needed on ${SPEND()} for fixed costs`;
   $("#calcFixed").textContent = fmt2(f.fixed);
-  $("#calcFixedNote").textContent = T("taxes, loans, subscriptions … of this salary cycle");
+  $("#calcFixedNote").textContent = [T("taxes, loans, subscriptions … of this salary cycle"), b.loan_eur
+    ? tr`${fmt2(b.loan_eur, "EUR")} of it to ${b.loan_account} (${fmt2(b.loan_base)})` : ""].filter(Boolean).join(" · ");
   $("#calcFree").textContent = fmt2(f.free);
   // the card's subscriptions are listed, but no card bill is planned: it still comes out of the free amount
   const cardOpen = state.data.items.some((i) => i.active && i.kind === "card")
@@ -439,11 +440,12 @@ function renderSankey() {
     const leaf = !links.some((l) => l.s === n.id);
     const x = leaf ? n.x + NW + 8 : n.x, y = leaf ? n.y + n.h / 2 + 4 : n.y - 8;
     const inEur = links.find((l) => l.t === n.id && l.eur);
-    const eur = n.id === "loan" ? ` · ≈ ${fmt(state.data.budget.loan_eur, "EUR")}`
-      : n.id.startsWith("via_") && inEur ? ` · ${fmt2(inEur.eur, "EUR")}` : "";
+    // money for an account abroad: the euro amount is the real one, the base currency only its equivalent
+    const abroad = inEur && (n.id === "loan" || n.id.startsWith("via_") || n.id.startsWith("c_") || n.id.startsWith("vl_"));
+    const val = abroad ? fmt2(inEur.eur, "EUR") : fmt(n.v), eur = abroad && n.kind === "acct" ? ` · ≈ ${fmt(n.v)}` : "";
     return n.kind === "acct"
-      ? `<text class="acct" x="${x}" y="${y}">${esc(n.label)}</text><text class="v" x="${x + n.label.length * 8 + 10}" y="${y}">${fmt(n.v)}${eur}</text>`
-      : `<text x="${x}" y="${y}"><tspan class="v">${fmt(n.v)}</tspan>  ${esc(n.col === 4 ? n.label.replace(/\s*\(.*\)$/, "") : n.label)}</text>`;  // last column: no room for "(your half)", the tooltip has it
+      ? `<text class="acct" x="${x}" y="${y}">${esc(n.label)}</text><text class="v" x="${x + n.label.length * 8 + 10}" y="${y}">${val}${eur}</text>`
+      : `<text x="${x}" y="${y}"><tspan class="v">${val}</tspan>  ${esc(n.col === 4 ? n.label.replace(/\s*\(.*\)$/, "").replace(/\s+\d{6,}$/, "") : n.label)}</text>`;  // last column: no room for "(your half)" or a contract number, the tooltip has it
   });
   // each block: bar + label in one hover group; an invisible wider strip makes thin bars easy to hit
   const groups = nodes.map((n, i) => `<g class="node" data-id="${n.id}" data-tip="${esc(nodeTip(n))}">
@@ -513,7 +515,7 @@ function renderChecklist() {
   if (toRev) { const v = toRev.actual?.this_month || 0; out.push(row(v > 0, `${MAIN()} → ${SPEND()}`, fmt2(v), v ? T("moved so far") : tr`move ${fmt(Math.max(movableNow(), 0))} now`)); }
   if (toLoan) {
     const v = toLoan.actual?.this_month || 0, p = d.today.loan_plan_eur;
-    out.push(row(v >= p * 0.95, `${SPEND()} EUR → ${d.budget.loan_account}`, `${fmt2(v, "EUR")} / ${fmt(p, "EUR")}`, v >= p * 0.95 ? T("done") : tr`send ${fmt2(p - v, "EUR")}`));
+    out.push(row(v >= p * 0.95, `${SPEND()} EUR → ${d.budget.loan_account}`, `${fmt2(v, "EUR")} / ${fmt2(p, "EUR")}`, v >= p * 0.95 ? T("done") : tr`send ${fmt2(p - v, "EUR")}`));
   }
   // other fixed transfers you make yourself (e.g. everyday account → another own account → someone), section "Transfers"
   items.filter((i) => i.section === "Transfers" && i.kind === "monthly").forEach((i) => {
@@ -554,7 +556,7 @@ function renderPlan() {
     const g = state.groupOf[i.id];
     const plan = i.kind === "transfer"
       ? `<span class="muted">${i.account === "spending" ? fmt2(d.budget.to_spending) : fmt2(d.budget.loan_eur, "EUR")}</span>`
-      : `<input class="amt" type="number" step="0.05" value="${i.amount}" data-id="${i.id}" /> <span class="muted">${i.currency !== BASIS ? i.currency : ""}</span>`;
+      : `<input class="amt" type="number" step="0.05" value="${i.amount}" data-id="${i.id}" /> <span class="muted">${i.currency !== BASIS ? `${i.currency}<br>≈ ${fmt2(i.per_month_base)}` : ""}</span>`;
     rows.push(html`<tr class="${i.active ? "" : "off"}">
       <td><input type="checkbox" ${i.active ? "checked" : ""} data-toggle="${i.id}" title="Count this item" /></td>
       <td class="name">${g ? `<i class="gsw" style="background:${gcolor(g)}"></i>` : ""}${esc(T(i.name))}${i.note ? `<small>${esc(T(i.note))}</small>` : ""}</td>
