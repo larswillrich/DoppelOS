@@ -25,7 +25,7 @@ vergisst macOS die erteilten Rechte. `module` schaltet Finanzen, Gesundheit und 
 
 **Eigenes ausserhalb des Codes:** Was aus den eigenen Dokumenten und Buchungen stammt, kommt nie ins Repository: gelernte Verben (Tabelle `g_verben`),
 `woerter-en.json` (Übersetzungen eigener Rollen und Dokumentarten) und `regeln.gruppen_stopp` neben bzw. in den Einstellungen, `merchant_rules.json` und
-`payslip_layouts/` bei den Finanzdaten. Die nächtliche Sicherung legt sie nach `_System/Einstellungen/`.
+`payslip_layouts/` (Lohnabrechnungen) und `statement_layouts/` (PDF-Kontoauszüge weiterer Banken) bei den Finanzdaten. Die nächtliche Sicherung legt sie nach `_System/Einstellungen/`.
 
 **MCP-Server:** `wissen/mcp_liste.py`; Einträge in `.mcp.json`, Schalter in `.claude/settings.local.json`, beides im Ablageordner. Die Läufe nutzen einen eigenen Zugang.
 

@@ -110,10 +110,10 @@ def recategorize(conn: sqlite3.Connection) -> int:
     """(Re)apply the category rules to every transaction; cheap, so rule/name changes take effect on next start."""
     from .categories import reversals
     rows = [dict(r) for r in conn.execute(
-        "SELECT id, account_id, booking_date, amount, counterparty, description, category FROM transactions")]
+        "SELECT id, account_id, booking_date, amount, counterparty, description, category, source FROM transactions")]
     old = {r["id"]: r["category"] for r in rows}
     for r in rows:
-        r["category"] = categorize(r["counterparty"], r["description"])
+        r["category"] = categorize(r["counterparty"], r["description"], r["source"])
     for rid in reversals(rows):  # bank sent an own transfer back: not income
         next(r for r in rows if r["id"] == rid)["category"] = "internal"
     changes = [(r["category"], r["id"]) for r in rows if r["category"] != old[r["id"]]]
@@ -159,7 +159,7 @@ def store_statement(conn: sqlite3.Connection, st: ParsedStatement, source: str) 
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (tx.id, acc.id, tx.booking_date, tx.value_date, tx.amount, tx.currency,
              tx.counterparty, tx.description, tx.reference, tx.status, source, now_iso(),
-             categorize(tx.counterparty, tx.description), tx.counterparty_iban),
+             categorize(tx.counterparty, tx.description, source), tx.counterparty_iban),
         )
         new += cur.rowcount
         if not cur.rowcount and tx.counterparty_iban:  # known booking, imported before the IBAN was kept
@@ -167,7 +167,7 @@ def store_statement(conn: sqlite3.Connection, st: ParsedStatement, source: str) 
                          (tx.counterparty_iban, tx.id))
     for b in st.balances:
         conn.execute(
-            "INSERT OR REPLACE INTO balances VALUES (?,?,?,?,?)",
+            f"INSERT OR {'IGNORE' if b.only_if_missing else 'REPLACE'} INTO balances VALUES (?,?,?,?,?)",
             (acc.id, b.date, b.type, b.amount, b.currency),
         )
     return new, len(st.transactions)

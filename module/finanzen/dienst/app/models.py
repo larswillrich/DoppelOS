@@ -35,6 +35,7 @@ class Balance:
     type: str
     amount: float
     currency: str
+    only_if_missing: bool = False  # weaker evidence (e.g. an opening balance): never replaces a balance already stored for that day
 
 
 @dataclass

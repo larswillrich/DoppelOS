@@ -8,7 +8,7 @@ of the DoppelOS region setting (or `BASE_CURRENCY` / `NUMBER_LOCALE` in `.env`).
 
 Bank connectors (pick what your banks offer): **camt.053** (ISO 20022, used by most Swiss and many European banks),
 **Enable Banking** (PSD2 aggregator for thousands of European banks, built and tested with Revolut), the **Revolut CSV**
-export and the **UBS PDF** transaction list. Everything stays on your machine: SQLite database plus an archive of
+export, the **UBS PDF** transaction list and **your own readers** for the PDF statements of any other bank. Everything stays on your machine: SQLite database plus an archive of
 every raw file and API response in `DATA_DIR` (default `data/`, recommended `~/.local/share/PersonalAccountManager`).
 
 ### Where the data lives
@@ -41,6 +41,7 @@ The notes below describe the banks the connectors were built with; camt.053 and 
 | UBS | **camt.053** (ISO 20022 end-of-day statement) | Parser done. Works with E-Banking downloads now, and with the same files delivered via bLink later. |
 | UBS | **PDF "Account transactions"** (Digital Banking → Transactions → PDF) | Parser done (`ubs_pdf.py`, needs `brew install poppler`). Self-check on every import: balance chain + footer totals. Overlapping exports are deduplicated. **Routine:** export now and then, save the PDF into the UBS folder listed in `WATCH_DIRS` and click **Sync all**, or use **Import files**. |
 | UBS | **bLink** (SIX) | Not a direct connection: bLink only delivers to registered *bLink participant* software. See below. |
+| Any other bank | **PDF statements** | Put a small reader into `DATA_DIR/statement_layouts/<name>.py`; it stays on your computer (contract in `app/connectors/own_layouts.py`, example in `tests/test_own_layouts.py`). Add the folder with the PDFs to `WATCH_DIRS`. |
 | Revolut | **Enable Banking** (licensed AIS aggregator, PSD2) | Connector done: one-time consent of up to 180 days, then automatic. |
 | Revolut | CSV statement export | Parser done. Use it for backfill or as a fallback. |
 
@@ -90,6 +91,7 @@ app/
   connectors/
     camt053.py           # any bank's camt.053 (any version, ZIP or XML, splits collective bookings)
     revolut_csv.py       # Revolut CSV export
+    own_layouts.py       # loads your own PDF statement readers from DATA_DIR
     enable_banking.py    # bank API via Enable Banking (bank set in .env)
 static/                  # dashboard (vanilla JS + Chart.js)
 tests/                   # parser + sync tests with synthetic fixtures

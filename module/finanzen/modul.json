@@ -67,7 +67,8 @@
   },
   "eigene_dateien": [
     "~/.local/share/PersonalAccountManager/merchant_rules.json",
-    "~/.local/share/PersonalAccountManager/payslip_layouts"
+    "~/.local/share/PersonalAccountManager/payslip_layouts",
+    "~/.local/share/PersonalAccountManager/statement_layouts"
   ],
   "tests": "tests",
   "en": {

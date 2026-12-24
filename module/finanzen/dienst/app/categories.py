@@ -26,7 +26,12 @@ _GENERIC = [
     r"^Revolut Bank UAB$",               # transfer from Revolut arriving at another own bank
     r"^To investment account\b",         # Revolut → own investment account
     r"\bpocket\b|^Transfer (to|from) (savings|vault)",
+    r"^Revolut[\s*-]*\d{4}\b",             # top-up as some banks print it ("REVOLUT 1234", "Revolut**1234* Dublin")
+    r"\bAuszahlung \w*kredit\b",          # loan paid out to you: borrowed, not earned
 ]
+# Own statement readers (connectors/own_layouts.py) name the other side reliably: there the owner's or family's name in the
+# remittance text only says whom a bill is for (rent, club fee, insurance), so names count in the counterparty alone.
+_NAMED = "own_layout:"
 
 
 # Money moved into or out of investments: Revolut stock account, crypto bought or sold inside Revolut (an exchange
@@ -42,6 +47,7 @@ _INVEST = [
     r"\bbinance\b", r"^cb payments\b", r"\bcoinbase\b", r"\bmercuryo\b", r"\bkraken\b", r"\bbitpanda\b",
     r"\bswissquote\b", r"interactive brokers", r"\bdegiro\b", r"trade republic", r"\bscalable capital\b",
     r"^centi$",
+    r"^Effekten\b",                                             # German banks: securities bought or sold, on the clearing account
 ]
 INVEST = re.compile("|".join(f"(?:{p})" for p in _INVEST), re.I)
 
@@ -76,15 +82,20 @@ def _compile(patterns: list[str | None]) -> re.Pattern | None:
     return re.compile("|".join(f"(?:{p})" for p in ps), re.I) if ps else None
 
 
+GENERIC = _compile(_GENERIC)
 INTERNAL = _compile(_GENERIC + [_name_pattern(config.OWNER_NAMES)])
 SAVINGS = _compile(_SAVINGS + config.SAVINGS_PATTERNS)
 FAMILY = _compile([_name_pattern(config.FAMILY_NAMES)] + config.FAMILY_PATTERNS)
 
 
-def categorize(counterparty: str | None, description: str | None = None) -> str:
+def categorize(counterparty: str | None, description: str | None = None, source: str | None = None) -> str:
     text = [counterparty or "", description or ""]
     if any(INVEST.search(t) for t in text):
         return "savings"
+    if (source or "").startswith(_NAMED):
+        if GENERIC.search(text[1]):
+            return "internal"
+        text = text[:1]
     if INTERNAL and any(INTERNAL.search(t) for t in text):
         return "internal"
     if SAVINGS and any(SAVINGS.search(t) for t in text):

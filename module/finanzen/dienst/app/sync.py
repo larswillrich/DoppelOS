@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import backup, config, db
-from .connectors import camt053, enable_banking, revolut_csv, ubs_pdf
+from .connectors import camt053, enable_banking, own_layouts, revolut_csv, ubs_pdf
 
 FILE_SUFFIXES = {".xml", ".zip", ".csv", ".pdf"}
 MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -22,6 +22,9 @@ def detect_and_parse(data: bytes):
         text = ubs_pdf.pdf_to_text(data)
         if ubs_pdf.looks_like_ubs_transactions(text):
             return "ubs_pdf", ubs_pdf.parse_text(text), {"check": ubs_pdf.check(text)}
+        for kind, layout in own_layouts.load():
+            if layout.recognises(text):
+                return kind, layout.parse(text), {"check": layout.check(text)}
         return None, [], {}
     if data[:2] == b"PK":
         statements = camt053.parse_file(data)
