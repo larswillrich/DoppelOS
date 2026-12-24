@@ -114,6 +114,9 @@ Tests (ohne Modell, erfundene Daten): `~/.local/share/wissen/venv/bin/python -m 
 - MCP-Server lassen sich in den Einstellungen dazuschalten; von Hand geht es so. `google` nur für den Drive-Ordner: `claude mcp add --scope local google -- <venv-python> module/google/google_mcp.py` (im Drive-Ordner ausführen); ebenso `tesla` mit `module/mobilitaet/anschluesse/tesla_mcp.py`
 - MCP `gesundheit` für alle Ordner: `claude mcp add --scope user gesundheit -- <venv-python> <repo>/module/gesundheit/gesundheit_mcp.py`; schreibende Tools unter `permissions.ask` in `~/.claude/settings.json`
 - Schlüsselbund `wissen-tesla`: Client, Anmeldung und privater Schlüssel der Tesla Fleet API; der öffentliche liegt auf der eigenen Website (Einstellung `tesla_domain`) unter `.well-known/`
+- QR-Einzahlungsscheine: `module/finanzen/scheine.py` (Ablagelauf, Schritt 4) meldet neue PDFs, `dienst/app/slips.py` liest den Swiss-QR-Code (ohne Modell),
+  ordnet ihn über `match` einem Planposten zu und wählt den nächsten unbenutzten Schein. Die Planseite zeigt ihn je Rechnung und vermerkt «bezahlt»
+  (Tabelle `bill_payments`); bis zur Buchung in den Bankdaten bleibt der Betrag vom Saldo abgezogen. Nach einem neuen Planposten: `scheine.py --alle`.
 - `module/finanzen/dienst/` (hier im Repository, eigene `.venv`: `uv sync`) für den Finanz-Sync; `finanzen.py` liest deren Datenbank
 - MCP-Registrierung von `wissen/mcp_server.py`: `.mcp.json` im Ablageordner, `~/.claude.json`, `~/.codex/config.toml`
 

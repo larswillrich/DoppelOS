@@ -1,9 +1,9 @@
-"""Small CLI: `uv run python -m app.cli sync` | `files` (new statement files only, no bank API) | `documents` (job on stdin) | `backfill <YYYY-MM-DD>` | `backup` | `aspsps <COUNTRY>` | `payslips <pdf…>`
+"""Small CLI: `uv run python -m app.cli sync` | `files` (new statement files only, no bank API) | `documents` (job on stdin) | `slips` (job on stdin) | `backfill <YYYY-MM-DD>` | `backup` | `aspsps <COUNTRY>` | `payslips <pdf…>`
 | `texts` (own texts without a German version) | `texts <file.json>` (store German versions, see texts.py)"""
 import json
 import sys
 
-from . import backup, db, documents, salary, sync, texts
+from . import backup, db, documents, salary, slips, sync, texts
 from .connectors import enable_banking
 
 if __name__ == "__main__":
@@ -12,9 +12,9 @@ if __name__ == "__main__":
         print(json.dumps(sync.run(), indent=2, ensure_ascii=False))
     elif cmd == "files":
         print(json.dumps(sync.run(files_only=True), indent=2, ensure_ascii=False))
-    elif cmd == "documents":  # one job as JSON on stdin, see documents.run
+    elif cmd in ("documents", "slips"):  # one job as JSON on stdin, see documents.run and slips.run
         try:
-            print(json.dumps(documents.run(json.load(sys.stdin)), ensure_ascii=False))
+            print(json.dumps((slips if cmd == "slips" else documents).run(json.load(sys.stdin)), ensure_ascii=False))
         except Exception as e:
             print(json.dumps({"error": f"{type(e).__name__}: {e}"}, ensure_ascii=False))
     elif cmd == "backfill":  # one-off: re-read the whole Revolut history from a date (duplicates are skipped)

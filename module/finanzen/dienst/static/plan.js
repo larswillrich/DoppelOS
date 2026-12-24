@@ -66,18 +66,18 @@ function renderAll() {
 // ------------------------------------------------------------------ 1 · KPIs
 const movableNow = () => {
   const t = state.data.today;
-  return t.main_balance - t.open_total - t.reserve_now - state.buffer;
+  return t.main_balance - t.pending_total - t.open_total - t.reserve_now - state.buffer;
 };
 function renderKpis() {
   const t = state.data.today, mv = movableNow();
   const sal = state.data.items.find((i) => i.active && i.kind === "income");
   const ubsBills = state.data.items.filter((i) => i.active && i.account === "main" && ["monthly", "periodic", "saving"].includes(i.kind) && i.due_this_month);
   const paid = ubsBills.filter((i) => i.paid_this_month);
-  const paidSum = paid.reduce((s, i) => s + (i.actual?.this_month || 0), 0);
+  const paidSum = paid.reduce((s, i) => s + (i.marked_paid?.amount || i.actual?.this_month || 0), 0);
   $("#bufVal").textContent = fmt(state.buffer);
   $("#kpis").innerHTML = html`
     <div class="kpi"><div class="lbl">${tr`On ${MAIN()} now`}</div><div class="val">${fmt(t.main_balance)}</div>
-      <div class="sub">as of ${day(t.main_balance_date)} · ${t.balance_source === "manual" ? html`<b>entered by you</b>` : T("bank data")}</div></div>
+      <div class="sub">as of ${day(t.main_balance_date)} · ${t.balance_source === "manual" ? html`<b>entered by you</b>` : T("bank data")}</div>${t.pending_total ? `<div class="sub">${tr`${fmt(t.pending_total)} paid, not debited yet`}</div>` : ""}</div>
     <div class="kpi hero"><div class="lbl">${tr`Can move to ${SPEND()} now`}</div><div class="val">${fmt(Math.max(mv, 0))}</div>
       <div class="sub">${mv < 0 ? tr`${MAIN()} is short by ${fmt(-mv)} – move it back from ${SPEND()}`
         : t.salary_open ? html`after the salary (~${t.salary_day}.): <b>${fmt(mv + t.salary_expected)}</b>` : T("salary for this month is in")}</div></div>
@@ -86,6 +86,38 @@ function renderKpis() {
     <div class="kpi"><div class="lbl">${tr`Still going out from ${MAIN()}`}</div><div class="val">${fmt(t.open_total)}</div>
       <div class="sub">${t.open_bills.length} payments open · ${paid.length} done (${fmt(paidSum)})</div>
       <div class="bar"><span style="flex:${paidSum || 0.001};background:var(--pos)"></span><span style="flex:${t.open_total || 0.001};background:var(--series-2)"></span></div></div>`;
+}
+
+// ------------------------------------------------------------------ 1a · pay with the QR code of the filed bill
+const QR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>`;
+const groups4 = (s) => s.replace(/(.{4})(?=.)/g, "$1 ");
+function payDialog(id) {
+  const b = state.data.today.main_bills_this_month.find((x) => x.id === id), s = b?.slip;
+  if (!s) return;
+  const line = (k, v) => `<dt>${T(k)}</dt><dd>${v}</dd>`;
+  $("#pay").innerHTML = html`<h3>${esc(T(b.name))}</h3>
+    <img src="/api/plan/bill/${id}/qr?slip=${s.id}" alt="QR code" width="260" height="260" />
+    <p class="muted">Scan the code with your banking app.</p>
+    <dl>${line("Amount", s.amount == null ? T("Amount open – type in the one on the bill") : `<b>${fmt2(s.amount, s.currency)}</b>`)}
+      ${line("Payable to", `${esc(s.creditor)}<br>${groups4(s.iban)}`)}${s.due && !s.reused ? line("Payable by", dateFull(s.due)) : ""}${s.message ? line("Message", esc(s.message)) : ""}
+      ${line("Slip", `${esc(s.file)}, ${tr`page ${s.page}`}`)}</dl>
+    ${s.new_account ? html`<p class="warn">⚠ This account differs from earlier slips of this creditor. Check it before you pay.</p>` : ""}
+    ${s.reused ? html`<p class="muted">Slip of an earlier month: account and reference stay the same, the text of the old month is left out.</p>` : ""}
+    ${s.amount != null && Math.abs(s.amount - b.amount) >= 0.01 ? `<p class="muted">${tr`The plan says ${fmt2(b.amount)}.`}</p>` : ""}
+    <p class="ask"><b>Have you paid?</b></p>
+    <div class="paybtns"><button class="btn" type="button" data-close>Not yet</button><button class="btn primary" type="button" data-paid="${id}">Yes, paid</button></div>`;
+  $("#pay").showModal();
+}
+const dateFull = (iso) => new Date(iso + "T12:00").toLocaleDateString(DATUM, { day: "numeric", month: "long", year: "numeric" });
+async function markPaid(id, paid) {
+  const b = state.data.today.main_bills_this_month.find((x) => x.id === id);
+  try {
+    await post(`/api/plan/bill/${id}/paid`, { paid, slip_id: b?.slip?.id ?? null });
+    paid ? calc.gone.add(id) : calc.gone.delete(id);
+    if ($("#pay").open) $("#pay").close();
+    await load();
+    toast(paid ? tr`${T(b.name)}: marked as paid.` : T("Marked as not paid."));
+  } catch (err) { toast(T("Saving failed: ") + err.message, 8000); }
 }
 
 // ------------------------------------------------------------------ 1b · exact balance calculator
@@ -107,8 +139,11 @@ function calcValues() {
   const amount = typed === "" ? t.main_balance : Number(typed);
   const open = t.main_bills_this_month.filter((b) => !calc.gone.has(b.id));
   const openSum = open.reduce((s, b) => s + b.amount, 0);
-  const move = amount - openSum - t.reserve_now - state.buffer;
-  return { amount, typed: typed !== "", open, openSum, move, reserve: t.reserve_now, buffer: state.buffer };
+  // paid by you, not debited yet: still inside the balance, unless you type in one of a later day
+  const later = (b) => typed !== "" && $("#calcDate").value > b.marked.paid_on;
+  const pending = t.main_bills_this_month.filter((b) => b.marked && !later(b)).reduce((s, b) => s + b.marked.amount, 0);
+  const move = amount - pending - openSum - t.reserve_now - state.buffer;
+  return { amount, pending, typed: typed !== "", open, openSum, move, reserve: t.reserve_now, buffer: state.buffer };
 }
 function renderCalc() {
   const t = state.data.today;
@@ -120,10 +155,14 @@ function renderCalc() {
     : tr`bank data: ${fmt2(t.main_balance)} on ${day(t.main_balance_date)}`;
   $("#calcReset").hidden = t.balance_source !== "manual";
   $("#calcBills").innerHTML = t.main_bills_this_month.map((b) => {
+    if (b.marked) calc.gone.add(b.id);
     const gone = calc.gone.has(b.id);
-    return `<li class="${gone ? "gone" : ""}"><input type="checkbox" id="bill${b.id}" data-bill="${b.id}" ${gone ? "checked" : ""} />
-      <label for="bill${b.id}">${esc(T(b.name))}<small>${b.day ? `~${b.day}.` : ""}</small>${b.paid_by_bank ? html`<span class="bank">✓ seen in bank data</span>` : ""}</label>
-      <b>${fmt2(b.amount)}</b></li>`;
+    const pay = b.marked ? html`<button class="btn small ghost" type="button" data-unpay="${b.id}">Undo</button>`
+      : b.slip ? html`<button class="qrbtn" type="button" data-pay="${b.id}" title="Pay with QR code" aria-label="Pay with QR code">${QR_ICON}</button>`
+        : b.slip_missing ? html`<small class="noslip" title="No unused payment slip is filed for this bill. It appears here as soon as the new bill has been filed.">slip missing</small>` : "<span></span>";
+    return `<li class="${gone ? "gone" : ""}"><input type="checkbox" id="bill${b.id}" data-bill="${b.id}" ${gone ? "checked" : ""} ${b.marked ? "disabled" : ""} />
+      <label for="bill${b.id}">${esc(T(b.name))}<small>${b.day ? `~${b.day}.` : ""}</small>${b.paid_by_bank ? html`<span class="bank">✓ seen in bank data</span>` : ""}${b.marked ? `<span class="bank">✓ ${tr`paid ${day(b.marked.paid_on)}, debit to follow`}</span>` : ""}</label>
+      ${pay}<b>${fmt2(b.amount)}</b></li>`;
   }).join("") || html`<li><span></span><span class="muted">Nothing left this month.</span><span></span></li>`;
   updateCalc();
 }
@@ -131,6 +170,7 @@ function updateCalc() {
   const v = calcValues(), t = state.data.today;
   const steps = [{ label: tr`${MAIN()} balance`, from: 0, to: v.amount, color: css("--pos") }];
   let run = v.amount;
+  if (v.pending) { steps.push({ label: T("Paid, not debited yet"), from: run - v.pending, to: run, color: css("--text-muted"), neg: v.pending }); run -= v.pending; }
   v.open.forEach((b) => { steps.push({ label: T(b.name).replace(/\s*\(.*\)$/, ""), from: run - b.amount, to: run, color: css("--series-2"), neg: b.amount }); run -= b.amount; });
   steps.push({ label: T("Reserve (annual)"), from: run - v.reserve, to: run, color: gcolor("annual"), neg: v.reserve }); run -= v.reserve;
   steps.push({ label: T("Safety buffer"), from: run - v.buffer, to: run, color: css("--text-muted"), neg: v.buffer }); run -= v.buffer;
@@ -157,7 +197,8 @@ function updateCalc() {
   const salaryLater = !$("#calcSalary").checked && t.salary_expected;
   $("#calcNote").textContent = v.move < 0
     ? tr`${MAIN()} is short by ${fmt2(-v.move)} – move this from ${SPEND()} to ${MAIN()}.`
-    : tr`${fmt2(v.amount)} − ${fmt2(v.openSum)} still to be debited − ${fmt2(v.reserve)} reserve − ${fmt2(v.buffer)} buffer`
+    : (v.pending ? tr`${fmt2(v.pending)} already paid by you but not debited yet is taken off. ` : "")
+      + tr`${fmt2(v.amount - v.pending)} − ${fmt2(v.openSum)} still to be debited − ${fmt2(v.reserve)} reserve − ${fmt2(v.buffer)} buffer`
       + (salaryLater ? tr` · salary (${fmt(t.salary_expected)}) not yet included` : "");
 }
 
@@ -466,8 +507,8 @@ function renderChecklist() {
   out.push(html`<li class="group">${tr`Bills from ${MAIN()}`}</li>`);
   const bills = items.filter((i) => i.account === "main" && ["monthly", "periodic", "saving"].includes(i.kind) && i.due_this_month)
     .sort((a, b) => (a.typical_day || 99) - (b.typical_day || 99));
-  bills.forEach((i) => out.push(row(i.paid_this_month, i.name, fmt2(i.paid_this_month ? i.actual.this_month : i.amount),
-    i.paid_this_month ? tr`paid ${day(i.actual.last_date)}` : tr`due ~${i.typical_day || "?"}.`)));
+  bills.forEach((i) => out.push(row(i.paid_this_month, i.name, fmt2(i.marked_paid ? i.marked_paid.amount : i.paid_this_month ? i.actual?.this_month || i.amount : i.amount),
+    i.marked_paid ? tr`paid ${day(i.marked_paid.paid_on)}, debit to follow` : i.paid_this_month && i.actual?.this_month ? tr`paid ${day(i.actual.last_date)}` : tr`due ~${i.typical_day || "?"}.`)));
   $("#checklist").innerHTML = out.join("");
   const done = bills.filter((i) => i.paid_this_month).length;
   $("#progress").innerHTML = html`${tr`${done} of ${bills.length} bills from ${MAIN()} paid · statement up to ${day(d.today.statement_date)}`}<div class="track"><span style="width:${bills.length ? done / bills.length * 100 : 0}%"></span></div>`;
@@ -588,11 +629,21 @@ $("#calcBills").addEventListener("change", (e) => {
   e.target.closest("li").classList.toggle("gone", e.target.checked);
   updateCalc();
 });
+$("#calcDate").addEventListener("change", updateCalc);
+$("#calcBills").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-pay], [data-unpay]"); if (!el) return;
+  el.dataset.pay ? payDialog(Number(el.dataset.pay)) : markPaid(Number(el.dataset.unpay), false);
+});
+$("#pay").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget || e.target.closest("[data-close]")) return $("#pay").close();
+  const ok = e.target.closest("[data-paid]");
+  if (ok) { ok.disabled = true; markPaid(Number(ok.dataset.paid), true).finally(() => (ok.disabled = false)); }
+});
 $("#calcSave").addEventListener("click", async () => {
   const v = $("#calcAmount").value;
   if (v === "") { toast(tr`Type in your ${MAIN()} balance first.`); $("#calcAmount").focus(); return; }
   try {
-    await post("/api/plan/balance", { amount: Number(v), date: $("#calcDate").value, salary_in: $("#calcSalary").checked, paid_ids: [...calc.gone] });
+    await post("/api/plan/balance", { amount: Number(v), date: $("#calcDate").value, salary_in: $("#calcSalary").checked, paid_ids: [...calc.gone].filter((id) => !state.data.today.main_bills_this_month.some((b) => b.id === id && b.marked)) });
     toast(T("Balance saved – all views now use it.")); renderCalc.done = false; await load();
   } catch (err) { toast(T("Saving failed: ") + err.message, 8000); }
 });

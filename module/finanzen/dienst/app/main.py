@@ -10,7 +10,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import backup, config, db, planner, salary, spending, sync, texts, wealth
+from . import backup, config, db, planner, salary, slips, spending, sync, texts, wealth
 from .connectors import enable_banking
 
 app = FastAPI(title="PersonalAccountManager")
@@ -373,6 +373,36 @@ def plan_item(body: dict):
 def plan_item_delete(item_id: int):
     with db.connect() as conn:
         conn.execute("DELETE FROM plan_items WHERE id = ?", (item_id,))
+    return {"ok": True}
+
+
+def _bill(conn, item_id: int) -> tuple[dict, str]:
+    today = planner.overview(conn)["today"]
+    bill = next((b for b in today["main_bills_this_month"] if b["id"] == item_id), None)
+    if not bill:
+        raise HTTPException(404, "not a bill of this salary cycle")
+    return bill, today["cycle_month"]
+
+
+@app.get("/api/plan/bill/{item_id}/qr")
+def plan_bill_qr(item_id: int):
+    """The Swiss QR code to pay this bill, as SVG."""
+    with db.connect() as conn:
+        bill, _ = _bill(conn, item_id)
+    if not bill["slip"]:
+        raise HTTPException(404, "no payment slip for this bill")
+    return Response(slips.svg(bill["slip"]["payload"]), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/plan/bill/{item_id}/paid")
+def plan_bill_paid(item_id: int, body: dict):
+    """{"paid": bool, "slip_id": shown slip or null}: you paid it (or not after all). Counts for the current salary cycle."""
+    with db.connect() as conn:
+        bill, cycle = _bill(conn, item_id)
+        slip = bill["slip"]
+        if body.get("paid") and body.get("slip_id") != (slip and slip["id"]):
+            raise HTTPException(409, "The payment slip has changed. Please reload the page.")
+        slips.set_paid(conn, item_id, cycle, bool(body.get("paid")), (slip and slip["amount"]) or bill["amount"], slip and slip["id"])
     return {"ok": True}
 
 

@@ -30,6 +30,8 @@ import statistics
 from collections import defaultdict
 from datetime import date, timedelta
 
+from . import slips
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS plan_items (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,6 +66,7 @@ def init(conn: sqlite3.Connection) -> None:
     for k, v in DEFAULT_SETTINGS.items():
         conn.execute("INSERT OR IGNORE INTO plan_settings VALUES (?, ?)", (k, v))
     _migrate_roles(conn)
+    slips.init(conn)
 
 
 def _migrate_roles(conn) -> None:
@@ -286,6 +289,7 @@ def overview(conn, today: date | None = None) -> dict:
     cyc = Cycle(today, (sa["typical_day"] if sa and sa.get("found") else 25) if salary_item else None,
                 [d for d, _ in hits.get(salary_item["id"], [])] if salary_item else [])
     cy, cm = cyc.month
+    marks = slips.payments(conn, cyc.label())
     for it in items:
         a = actual.get(it["id"])
         if a and a.get("found"):
@@ -299,6 +303,10 @@ def overview(conn, today: date | None = None) -> dict:
         paid = bool(a and a.get("found") and a["this_month"] >= 0.5 * (it["amount"] or 1))
         it["due_this_month"] = due and it["kind"] != "card"
         it["paid_this_month"] = paid
+        # marked as paid by you (QR code on the plan page); the booking itself is not in the bank data yet
+        it["marked_paid"] = marks.get(it["id"]) if not paid else None
+        if it["marked_paid"]:
+            it["paid_this_month"] = True
 
     act = [i for i in items if i["active"]]
     income = sum(i["per_month_base"] for i in act if i["kind"] == "income")
@@ -335,6 +343,11 @@ def overview(conn, today: date | None = None) -> dict:
         for it in act:
             if it["id"] in manual.get("paid_ids", []) or (it["kind"] == "income" and manual.get("salary_in")):
                 it["paid_this_month"] = True
+    # Paid but not debited yet: the balance still contains it. A balance typed in on a later day already is without it.
+    for it in act:
+        mark = it["marked_paid"] if it["account"] == MAIN else None
+        it["pending_debit"] = mark["amount"] if mark and not (manual_active and manual["date"] > mark["paid_on"]) else 0
+    pending = round(sum(i["pending_debit"] for i in act), 2)
     open_bills = [
         {"id": i["id"], "name": i["name"], "amount": round(_chf(i["amount"], i["currency"], rate), 2),
          "day": i["typical_day"], "kind": i["kind"]}
@@ -352,9 +365,10 @@ def overview(conn, today: date | None = None) -> dict:
     salary = next((i for i in act if i["kind"] == "income"), None)
     salary_open = bool(salary and not salary["paid_this_month"])
     balance = bal["amount"] if bal else None
-    transferable_now = None if balance is None else balance - sum(b["amount"] for b in open_bills) - reserve_now - buffer
+    transferable_now = None if balance is None else balance - pending - sum(b["amount"] for b in open_bills) - reserve_now - buffer
     spending_tr = next((i for i in items if i["kind"] == "transfer" and i["account"] == SPENDING), None)
     loan_tr = next((i for i in items if i["kind"] == "transfer" and i["account"] == loan_name), None)
+    with_slips = {r[0] for r in conn.execute("SELECT DISTINCT item_id FROM pay_slips")}
     today_view = {
         "date": today.isoformat(),
         # budget month = salary cycle; the bank data is only known up to the statement date
@@ -367,9 +381,13 @@ def overview(conn, today: date | None = None) -> dict:
         "main_bills_this_month": [
             {"id": i["id"], "name": i["name"], "amount": round(_chf(i["amount"], i["currency"], rate), 2),
              "day": i["typical_day"], "paid": i["paid_this_month"],
+             "marked": i["marked_paid"], "pending": i["pending_debit"],
+             "slip": None if i["paid_this_month"] else slips.public(slips.for_item(conn, i["id"], hits.get(i["id"], []), cyc.start, i["amount"])),
+             "slip_missing": not i["paid_this_month"] and i["id"] in with_slips,
              "paid_by_bank": bool(i["actual"] and i["actual"].get("found") and i["actual"]["this_month"] >= 0.5 * (i["amount"] or 1))}
             for i in sorted(act, key=lambda x: x["typical_day"] or 99)
             if i["account"] == MAIN and i["kind"] in CASH_KINDS and i["due_this_month"]],
+        "pending_total": pending,
         "open_bills": open_bills, "open_total": round(sum(b["amount"] for b in open_bills), 2),
         "reserve_items": reserve_items, "reserve_now": round(reserve_now, 2), "buffer": buffer,
         "transferable_now": None if transferable_now is None else round(transferable_now, 2),
@@ -388,7 +406,7 @@ def overview(conn, today: date | None = None) -> dict:
     calendar = _calendar(act, cyc, rate)
 
     return {"settings": st, "roles": {k: v["label"] for k, v in rl.items()}, "items": items, "budget": budget, "today": today_view, "calendar": calendar,
-            "groups": _groups(act, rate, budget), "forecast": _forecast(act, today, balance, rate, bal, cyc),
+            "groups": _groups(act, rate, budget), "forecast": _forecast(act, today, None if balance is None else balance - pending, rate, bal, cyc),
             "sheet_findings": json.loads(st.get("sheet_findings") or "[]"),
             "not_in_plan": _not_in_plan(conn, items)}
 

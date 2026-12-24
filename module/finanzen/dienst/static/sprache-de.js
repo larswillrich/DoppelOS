@@ -14,6 +14,17 @@ const DE = {
   "After the salary has arrived, type in the exact balance of your salary account from your banking app. Tick what has already been debited.":
     "Sobald das Gehalt da ist, trag den genauen Saldo des Lohnkontos aus deiner Bank-App ein. Hake ab, was schon abgebucht ist.",
   "Balance of the salary account": "Saldo Lohnkonto", "Still to be debited from the salary account this salary cycle": "Wird bis zum nächsten Gehalt noch vom Lohnkonto abgebucht",
+  // paying with the QR code of a filed bill
+  "Pay with QR code": "Mit QR-Code bezahlen", "Undo": "Rückgängig", "slip missing": "Schein fehlt",
+  "No unused payment slip is filed for this bill. It appears here as soon as the new bill has been filed.": "Für diese Rechnung ist kein unbenutzter Einzahlungsschein abgelegt. Er erscheint hier, sobald die neue Rechnung abgelegt ist.",
+  "paid {}, debit to follow": "bezahlt am {}, Abbuchung folgt", "{} paid, not debited yet": "{} bezahlt, noch nicht abgebucht", "Paid, not debited yet": "Bezahlt, noch nicht abgebucht",
+  "{} already paid by you but not debited yet is taken off.": "{} hast du schon bezahlt, abgebucht ist es noch nicht; das ist abgezogen.",
+  "Scan the code with your banking app.": "Scanne den Code mit deiner Bank-App.", "Amount": "Betrag", "Amount open – type in the one on the bill": "Betrag offen – trag den von der Rechnung ein",
+  "Payable to": "Zahlbar an", "Payable by": "Zahlbar bis", "Message": "Mitteilung", "Slip": "Schein", "page {}": "Seite {}", "The plan says {}.": "Im Plan stehen {}.",
+  "⚠ This account differs from earlier slips of this creditor. Check it before you pay.": "⚠ Dieses Konto weicht von früheren Scheinen dieses Empfängers ab. Prüfe es, bevor du bezahlst.",
+  "Slip of an earlier month: account and reference stay the same, the text of the old month is left out.": "Schein eines früheren Monats: Konto und Referenz bleiben gleich, der Text des alten Monats fällt weg.",
+  "Have you paid?": "Hast du bezahlt?", "Not yet": "Noch nicht", "Yes, paid": "Ja, bezahlt", "{}: marked as paid.": "{}: als bezahlt vermerkt.", "Marked as not paid.": "Wieder als offen vermerkt.",
+  "The payment slip has changed. Please reload the page.": "Der Einzahlungsschein hat gewechselt. Bitte lade die Seite neu.",
   "Transfer to the everyday account now": "Jetzt aufs Alltagskonto übertragen", "Salary account forecast": "Prognose Lohnkonto", "Salary account, day by day": "Lohnkonto, Tag für Tag",
   "Projected from your plan: salary in, bills out. Everything above the dashed line can go to the everyday account.":
     "Aus deinem Plan berechnet: Gehalt herein, Rechnungen hinaus. Was über der gestrichelten Linie liegt, kann aufs Alltagskonto.",
