@@ -6,7 +6,7 @@ Sicherheit (Codex): Dokumente und Mails sind nicht vertrauenswürdig und könnte
 Aufruf ohne Connectoren (kein Gmail/Drive; die Gmail-Tools umfassen Senden und Löschen und lassen sich einzeln nicht sperren),
 ohne Plugins und Websuche, in einer schreibgeschützten Sandbox und ohne frist_erledigt, doppeleintrag_entscheiden, todo_anlegen und todo_aendern. Sitzungen werden nicht gespeichert.
 """
-import copy, json, os, re, shutil, subprocess, tempfile, threading
+import copy, json, os, re, shutil, subprocess, tempfile, threading, tomllib
 
 VERBRAUCH = {"aufrufe": 0, "usd": 0.0, "eingabe_tokens": 0, "ausgabe_tokens": 0}     # Claude-Aufrufe dieses Laufs
 _verbrauch_lock = threading.Lock()
@@ -67,17 +67,38 @@ def _json_aus(text):
             return None
 
 
+def fremde_server(pfad=None):
+    """MCP-Server aus der Codex-Konfiguration ausser «wissen». Die Läufe verarbeiten fremden Text und dürfen keinen davon erreichen
+    (z.B. einen MCP-Hub mit Mail, Finanzen und Gesundheit). Unlesbares oder nicht abschaltbare Namen: ValueError, dann läuft nichts."""
+    pfad = pfad or os.path.join(os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex"), "config.toml")
+    try:
+        with open(pfad, "rb") as f:
+            namen = set(tomllib.load(f).get("mcp_servers") or {})
+    except FileNotFoundError:
+        namen = set()
+    except OSError as x:
+        raise ValueError(f"Codex-Konfiguration nicht lesbar: {x.strerror}") from None
+    for n in namen:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", n):
+            raise ValueError(f"MCP-Server «{n}» in der Codex-Konfiguration lässt sich nicht abschalten")
+    return sorted((namen | {"node_repl"}) - {"wissen"})
+
+
 def _codex(prompt, schema, timeout, cwd, wissen_tools, effort):
     exe = codex_bin()
     if not exe:
         return None, "Keine lauffähige Codex-CLI gefunden (ChatGPT-App installiert?)"
+    try:
+        aus = [t for n in fremde_server() for t in ("-c", f"mcp_servers.{n}.enabled=false")]
+    except ValueError as e:
+        return None, str(e)[:300]
     with tempfile.TemporaryDirectory(prefix="wissen-llm-") as tmp:
         sp, out = os.path.join(tmp, "schema.json"), os.path.join(tmp, "antwort.json")
         with open(sp, "w", encoding="utf-8") as f:
             json.dump(strict_schema(schema), f)
         cmd = [exe, "exec", "-C", cwd or tmp, "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral",
                "--disable", "apps", "--disable", "plugins",
-               "-c", 'web_search="disabled"', "-c", "mcp_servers.node_repl.enabled=false",
+               "-c", 'web_search="disabled"', *aus,
                "-c", f'model_reasoning_effort="{effort}"',
                "--output-schema", sp, "-o", out]
         if wissen_tools:
