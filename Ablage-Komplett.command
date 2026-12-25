@@ -5,7 +5,7 @@
 # 2) ordner_holen.py                    Dateien aus den eingestellten Ordnern (üblich ~/Downloads) nach Input/ holen (ohne Installer, unfertige und versteckte Dateien)
 #    scan_sortieren.py --yes            Dateien aus scanned/, ScannerPro/ und Input/ (dort auch aus allen Unterordnern) lesen und einsortieren, ohne Rückfragen (Claude)
 # 3) wissen_aktualisieren.py            neue Dateien indexieren (lokal über Ollama), Sicherung ins Drive
-# 4) zusammenfassung.py                 Knowledge Graph + Analyse gegen Ziele und Status → Ablage-Zusammenfassungen.md, _System/Ziele/Status.md
+# 4) zusammenfassung.py                 Knowledge Graph + Analyse gegen Ziele und Status → _System/Scan-Sortierer/Ablage-Zusammenfassungen.md, _System/Ziele/Status.md
 #    + danach je Modul «nachlauf»       z.B. Gesundheit: neue Befunde in den Gesundheitszwilling (module/gesundheit/befunde.py)
 # Schlägt der Mail-Abruf fehl, läuft die Ablage trotzdem weiter und verarbeitet, was schon vorliegt.
 # Jeder Schritt zeigt einen Ladebalken (wissen/fortschritt.py); am Ende stehen Dauer und Ergebnis aller Schritte

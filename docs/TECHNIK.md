@@ -57,12 +57,12 @@ Dateien in `99_Archive/Nicht erkennbar` meldet die Ablage am Ende als offen.
 ## Was im Drive bleibt (`_System/…`)
 
 Daten und Konfiguration, die man selbst pflegt oder die Läufe schreiben:
-`Scan-Sortierer/Ablage-Regeln.md`, `log.csv`, `laufprotokoll.log`, `offen_*.json` ·
+`Scan-Sortierer/Ablage-Regeln.md`, `log.csv`, `laufprotokoll.log`, `Ablage-Zusammenfassungen.md`, `offen_*.json` ·
 `Wissen/nicht_im_graph.txt`, `index-backup.sqlite` · `Leitstand/ziele_zuordnung.json` ·
 `Mail/mail_status.json`, `mail_log.csv` · `Ziele/Ziele.md`, `Status.md` · `Finanzen/finance-backup.sqlite` + `Finanzen/archive/` ·
-im Drive-Root `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, `Ablage-Zusammenfassungen.md`.
+im Drive-Root `.mcp.json` und `.claude/CLAUDE.md` (Anweisungen für Claude-Sitzungen).
 
-Im Drive-Root liegen nur noch zwei dünne Starter (`scan_sortieren.py`, `wissen_aktualisieren.py`), die den Code hier aufrufen.
+Im Drive-Root liegt kein Code; `scan_sortieren.py` und `wissen_aktualisieren.py` startet man aus diesem Repository.
 Bedient wird alles über die Menüleisten-App: „Starten“ (Ablage komplett), „Leitstand“, „Finanzen“ (Leitstand-Seite `#/finanzen`), „Gesundheit“ (Leitstand-Seite `#/gesundheit`), „Mails nachholen“.
 Der Lauf startet auch von selbst: Warten beim Öffnen einer Leitstand-Seite neue Dateien in Abholordnern oder Eingängen, legt `wissen/ablauf.py` die Datei `ablage_anfrage` neben die Statusdatei, und die Menüleisten-App startet. Die Seite zeigt Fortschritt und Restzeit (`leitstand/static/ablauf.js`, Schätzung aus den letzten Läufen im Laufprotokoll).
 Die `.command`-Dateien hier lassen sich weiterhin per Doppelklick starten.

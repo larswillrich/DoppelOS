@@ -12,6 +12,7 @@ from pfade import ARCHIV, E, INBOX, REPO
 
 VORLAGEN = os.path.join(REPO, "vorlagen")
 STRUKTUR = pakete.ablage_vorlage()     # Unterordner der vorgeschlagenen Bereiche (pakete/ablage/vorlage.json); eigene Bereiche: nur Posteingang und Archiv
+ANWEISUNGEN = ".claude/CLAUDE.md"      # Claude Code liest sie dort genauso; eine CLAUDE.md direkt im Ablageordner gilt weiterhin
 PFADE = ["/opt/homebrew/bin", "/usr/local/bin", os.path.expanduser("~/.local/bin")]
 
 
@@ -57,14 +58,15 @@ def _dateien(e):
     return {"_System/Scan-Sortierer/Ablage-Regeln.md": lambda: _vorlage("Ablage-Regeln.md", e),
             "_System/Ziele/Ziele.md": lambda: _vorlage("Ziele.md", e),
             "_System/Leitstand/ziele_zuordnung.json": lambda: "[]\n",
-            "CLAUDE.md": lambda: _vorlage("CLAUDE.md", e),
+            ANWEISUNGEN: lambda: _vorlage("CLAUDE.md", e),
             ".mcp.json": lambda: _mcp(e)}
 
 
 def fehlt(e):
     wurzel = E.voll(e["ablage"]["ordner"])
     return [x for x in dict.fromkeys(_ordner(e)) if not os.path.isdir(os.path.join(wurzel, x))] + \
-        [x for x in _dateien(e) if not os.path.lexists(os.path.join(wurzel, x))]
+        [x for x in _dateien(e) if not os.path.lexists(os.path.join(wurzel, x))
+         and not (x == ANWEISUNGEN and os.path.lexists(os.path.join(wurzel, "CLAUDE.md")))]
 
 
 def anlegen(e):
@@ -77,6 +79,7 @@ def anlegen(e):
         for x in neu:
             ziel = os.path.join(wurzel, x)
             if x in dateien:
+                os.makedirs(os.path.dirname(ziel), exist_ok=True)
                 with open(ziel, "x", encoding="utf-8") as f:
                     f.write(dateien[x]())
             else:

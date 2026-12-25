@@ -10,7 +10,7 @@ Ablauf je Lauf:
      nach Zielen, Empfehlung, To-dos; erkennt außerdem, welche offenen To-dos das neue Dokument erledigt und welche bisherigen
      Beziehungen und Fristen es widerlegt oder überholt (Abgleich). Solche Aussagen werden nicht gelöscht, sondern mit Beleg
      markiert (graph.korrigieren) und zählen danach nicht mehr; jede Korrektur steht im Bericht und lässt sich zurücknehmen.
-  4. Ergebnis: Terminal + oben in Ablage-Zusammenfassungen.md im Ablageordner; Status: _System/Ziele/Status.md.
+  4. Ergebnis: Terminal + oben in _System/Scan-Sortierer/Ablage-Zusammenfassungen.md; Status: _System/Ziele/Status.md.
   Fall-READMEs: Liegt im Ablageordner oder darüber eine README.md, liest die Analyse alle READMEs dieses Falls (auch aus
   Unterordnern) als aktuellen Fallstand. Änderungen und nächste Schritte hängt das Skript dort in einen eigenen Block an;
   der übrige Text der README bleibt unangetastet.
@@ -35,7 +35,7 @@ if __name__ == "__main__":
 HERE = os.path.join(DRIVE, "_System", "Scan-Sortierer")   # Ablage-Daten (offene Listen)
 PENDING = os.path.join(HERE, "offen_fuer_zusammenfassung.json")
 VORGAENGE = os.path.join(HERE, "offen_vorgaenge.json")   # zusammengehörige Dateien laut Ablage (Listen von Pfaden)
-OUT = os.path.join(DRIVE, "Ablage-Zusammenfassungen.md")
+OUT = os.path.join(HERE, "Ablage-Zusammenfassungen.md")
 PRO_AUFRUF = 3            # Dokumente pro Modell-Aufruf
 MAX_ZEICHEN = 8000        # Text pro Dokument
 PARALLEL = 3              # Modell-Aufrufe gleichzeitig
@@ -535,7 +535,7 @@ def main():
     if berichte and len(berichte) <= BERICHT_IM_TERMINAL:
         print("\n" + "\n\n".join(berichte))
     elif berichte:
-        print(f"  Berichte zu {len(fertig_pfade)} Dokument(en) stehen oben in Ablage-Zusammenfassungen.md (zu lang fürs Terminal).")
+        print(f"  Berichte zu {len(fertig_pfade)} Dokument(en) stehen oben in _System/Scan-Sortierer/Ablage-Zusammenfassungen.md (zu lang fürs Terminal).")
     if erledigt:
         print(f"  ☑ {len(erledigt)} Frist(en) als erledigt markiert: {', '.join(map(str, erledigt[:15]))}{' …' if len(erledigt) > 15 else ''}")
     if korrigiert:

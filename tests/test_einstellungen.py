@@ -77,6 +77,7 @@ class Einrichtung(MitHeim):
         with open(os.path.join(wurzel, "CLAUDE.md"), "w") as f:
             f.write("eigene Datei")
         neu = einrichtung.anlegen(e)
+        self.assertNotIn(".claude/CLAUDE.md", neu)
         self.assertIn("Verein/00_Inbox", neu)
         self.assertEqual(os.listdir(os.path.join(wurzel, "personal")), ["Meins"])
         with open(os.path.join(wurzel, "CLAUDE.md")) as f:
@@ -87,6 +88,14 @@ class Einrichtung(MitHeim):
         self.assertIn("`personal/` oder `Verein/`", regeln)
         with open(os.path.join(wurzel, ".mcp.json")) as f:
             self.assertEqual(list(json.load(f)["mcpServers"]), ["wissen"])
+        self.assertEqual(einrichtung.fehlt(e), [])
+
+    def test_anweisungen_liegen_versteckt(self):
+        e = E.speichern(self.werte())
+        wurzel = E.voll(e["ablage"]["ordner"])
+        self.assertIn(".claude/CLAUDE.md", einrichtung.anlegen(e))
+        self.assertTrue(os.path.isfile(os.path.join(wurzel, ".claude/CLAUDE.md")))
+        self.assertFalse(os.path.exists(os.path.join(wurzel, "CLAUDE.md")))
         self.assertEqual(einrichtung.fehlt(e), [])
 
     def test_vorlagen_ohne_persoenliches(self):
@@ -115,7 +124,7 @@ class McpServer(MitHeim):
         self.wurzel = E.voll(self.e["ablage"]["ordner"])
         einrichtung.anlegen(self.e)
         self.schalter = os.path.join(self.wurzel, ".claude/settings.local.json")
-        os.makedirs(os.path.dirname(self.schalter))
+        os.makedirs(os.path.dirname(self.schalter), exist_ok=True)
         self.json(self.schalter, {"permissions": {"ask": ["x"]}, "deniedMcpServers": [{"serverCommand": ["fremd"]}]})
         self.claude = os.path.join(self.heim, ".claude.json")
         self.json(self.claude, {"mcpServers": {"fremd": {"command": "node"}}, "projects": {self.wurzel: {"mcpServers": {"google": {}}}}})

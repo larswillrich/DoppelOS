@@ -1,6 +1,6 @@
 # DoppelOS – Hinweise für Claude
 
-Code der Ablage/Wissensdatenbank. Überblick in `README.md`, Aufbau und Regeln in `docs/TECHNIK.md`; die `CLAUDE.md` im Ablageordner gilt auch hier.
+Code der Ablage/Wissensdatenbank. Überblick in `README.md`, Aufbau und Regeln in `docs/TECHNIK.md`; die `.claude/CLAUDE.md` im Ablageordner gilt auch hier.
 
 - **Code hier, Daten im Drive.** Pfade nur über `wissen/pfade.py` (`DRIVE`, `REPO`, `OCR`) bilden; nichts Persönliches
   (Protokolle, Indizes, Status, Mail-Inhalte, Kontostände) ins Repository schreiben.
