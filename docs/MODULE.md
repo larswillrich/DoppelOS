@@ -8,7 +8,8 @@ wissen/ leitstand/ menueleiste/ scan_sortierer/ sicherung/     Kern: Ablage, Suc
 module/
   google/       Mail und Kalender: Mail-Abruf in die Ablage, MCP «google»
   finanzen/     Finanz-App (dienst/, eigener Dienst und eigene .venv), MCP «finanzen», Seite #/finanzen, Abruf im Ablagelauf
-  karriere/     Seite #/karriere: Stelle, Bewerbungen, Personalvermittler, Lebenslauf; Lohnverlauf, wenn Finanzen an ist
+  karriere/     Seite #/karriere: Stelle, Bewerbungen, Personalvermittler, Lebenslauf; Lohnverlauf, wenn Finanzen an ist;
+                MCP «karriere»: aus einer Ausschreibung passgenauer Lebenslauf und Anschreiben
   gesundheit/   Gesundheitszwilling: eigene Datenbank, MCP «gesundheit», Seite #/gesundheit; Anschluss Apple Health
   mobilitaet/   Seite #/mobilitaet: Fahrzeuge mit Verträgen, Fristen und Zahlungen; Anschluss Tesla (MCP «tesla»)
 pakete/

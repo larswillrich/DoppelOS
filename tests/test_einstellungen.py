@@ -144,7 +144,7 @@ class McpServer(MitHeim):
 
     def test_liste(self):
         self.assertEqual(self.stand(), {"wissen": ("ordner", True), "finanzen": ("", False), "gesundheit": ("", False), "google": ("ordner", True),
-                                        "tesla": ("", False), "fremd": ("alle", True)})
+                                        "karriere": ("", False), "tesla": ("", False), "fremd": ("alle", True)})
 
     def test_schalten_bleibt_im_ordner(self):
         vorher = self.json(self.claude)

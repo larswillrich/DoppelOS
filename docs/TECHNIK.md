@@ -142,6 +142,12 @@ Die Seite besteht aus `gesundheitseite.js` (Aufbau), `gesundheit-basis.js` (Figu
 Die Sicherung im Drive ist verschlüsselt, der Schlüssel liegt im macOS-Schlüsselbund (Dienst `wissen-gesundheit`). Ohne ihn ist sie wertlos.
 Echte Werte gehören nie ins Repository, auch nicht in Tests.
 
+**MCP `karriere`** (`module/karriere/karriere_mcp.py`, Logik in `module/karriere/bewerbung.py`): `bewerbung_beginnen` legt die Ausschreibung ab und liefert Stamm-Lebenslauf,
+belegte Zusatzangaben (`fakten.json`) und Schreibregeln; das Modell der Sitzung schreibt; `bewerbung_erstellen` baut mit Chrome (ohne Netz) Lebenslauf (gestaltet und einspaltig für
+ATS) und Anschreiben als PDF und prüft: Zahlen und Namen ohne Beleg, vertrauliche Namen, Begriffe der Ausschreibung, Seitenzahl, Lesbarkeit als Text. Die Prüfung erkennt keine falschen
+Aussagen ohne Zahl oder Namen, darum vor dem Versand lesen. Firma, Ort und Zeitraum sind gesperrt, der CV-Builder (Ordner mit `index.html`, `app.js`, `styles.css`, `data.js`) bleibt unverändert,
+verschickt wird nichts. Ordner: Einstellungen → Karriere.
+
 **MCP `gesundheit`** (`module/gesundheit/gesundheit_mcp.py`, Logik in `module/gesundheit/gesundheitspflege.py`): lesen (`ueberblick`, `werte`, `eintraege`, `plan`, `datenmodell`, `sql` nur lesend), erfassen und korrigieren,
 Plan pflegen, Apple-Health-Export einlesen. Jede Änderung steht mit dem Stand davor und danach in der Tabelle `aenderungen` und lässt sich zurücknehmen, danach folgt die verschlüsselte Sicherung.
 Einträge aus Apple Health sind schreibgeschützt, weil der nächste Export sie ersetzt. Ein Export mit deutlich weniger Werten als bisher wird abgelehnt. Neue Messgrössen kommen in `eigene_groessen`.

@@ -9,6 +9,39 @@
     "finanzen"
   ],
   "haken": "haken.py",
+  "mcp": [
+    {
+      "name": "karriere",
+      "skript": "karriere_mcp.py",
+      "zweck": "Passgenaue Lebensläufe und Anschreiben"
+    }
+  ],
+  "einstellungen": {
+    "cvbuilder": "",
+    "bewerbungen": ""
+  },
+  "felder": [
+    {
+      "schluessel": "cvbuilder",
+      "titel": "Ordner des CV-Builders",
+      "hilfe": "Vorlage für den Lebenslauf: Ordner mit index.html, app.js, styles.css und data.js. Wird nie verändert.",
+      "platzhalter": "~/cv-builder",
+      "en": {
+        "titel": "CV builder folder",
+        "hilfe": "Template for the CV: folder with index.html, app.js, styles.css and data.js. It is never changed."
+      }
+    },
+    {
+      "schluessel": "bewerbungen",
+      "titel": "Ordner für Bewerbungen",
+      "hilfe": "Hier legt der MCP-Server «karriere» je Bewerbung einen Ordner mit Ausschreibung, Lebenslauf und Anschreiben an.",
+      "platzhalter": "~/Bewerbungen",
+      "en": {
+        "titel": "Applications folder",
+        "hilfe": "The MCP server “karriere” creates one folder per application here, with the posting, CV and cover letter."
+      }
+    }
+  ],
   "leitstand": {
     "seiten": [
       {
