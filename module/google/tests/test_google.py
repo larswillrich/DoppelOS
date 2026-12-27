@@ -49,6 +49,20 @@ class Abruf(unittest.TestCase):
             self.assertEqual(Falsch.geladen, ["c3"])
 
 
+class Zugaenge(unittest.TestCase):
+    def test_kontakte_getrennt(self):
+        A = S.A
+        self.assertIn(A._S + "contacts", A.RECHTE["kontakte"])
+        self.assertNotIn(A._S + "contacts", A.RECHTE["voll"])            # der MCP-Server darf Kontakte nur lesen
+        self.assertFalse(any("gmail" in r for r in A.RECHTE["kontakte"]))
+
+    def test_adresse_ohne_gmail(self):
+        A = S.A
+        antwort = {A.KONTO_URL: {"email": "b@example.com"}, A.GMAIL + "/profile": {"emailAddress": "a@example.com"}}
+        self.assertEqual(A._adresse("kontakte", antwort.get), "b@example.com")
+        self.assertEqual(A._adresse("voll", antwort.get), "a@example.com")
+
+
 class Mcp(unittest.TestCase):
     def test_antwort(self):
         k = {"message-id": "<a@x>", "subject": "Frage", "from": "a@example.com"}

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Zugang zu Gmail, Google Kalender, Aufgaben und Kontakten über die offizielle Google-API (OAuth). Nur Standardbibliothek.
 
-Zwei getrennte Anmeldungen desselben Kontos, beide im macOS-Schlüsselbund (Dienst "wissen-google"), nie im Drive:
+Getrennte Anmeldungen desselben Kontos, alle im macOS-Schlüsselbund (Dienst "wissen-google"), nie im Drive:
     lesen   nur gmail.readonly                  → mail_abruf.py (Ablage)
     voll    Gmail, Kalender, Aufgaben lesen/schreiben, Kontakte nur lesen → google_mcp.py (MCP "google" in Claude Code)
+    kontakte  freiwillig: nur Kontakte lesen/schreiben  → einmalige Aufräumarbeiten, vom MCP-Server nicht benutzt
 Das Recht für Gmail-Einstellungen (Filter, Weiterleitungen) und endgültiges Löschen wird bewusst nicht angefragt.
 
     google_api.py --einrichten [client_secret.json]   OAuth-Client übernehmen und im Browser anmelden (zweimal bestätigen)
-    google_api.py --pruefen                           beide Anmeldungen testen
+    google_api.py --kontakte                          Schreibrecht für Kontakte dazu anmelden (einmal bestätigen)
+    google_api.py --pruefen                           vorhandene Anmeldungen testen
 """
 import argparse, base64, hashlib, http.server, json, os, secrets, subprocess, sys, threading, time
 import urllib.error, urllib.parse, urllib.request, webbrowser
@@ -26,7 +28,10 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 _S = "https://www.googleapis.com/auth/"
 RECHTE = {"lesen": [_S + "gmail.readonly"],
           "voll": [_S + "gmail.modify", _S + "calendar.events", _S + "calendar.calendarlist.readonly",
-                   _S + "tasks", _S + "contacts.readonly", _S + "contacts.other.readonly"]}
+                   _S + "tasks", _S + "contacts.readonly", _S + "contacts.other.readonly"],
+          "kontakte": [_S + "contacts", _S + "userinfo.email"]}
+FREIWILLIG = {"kontakte"}
+KONTO_URL = "https://www.googleapis.com/oauth2/v2/userinfo"
 EINRICHTEN = f"python3 '{os.path.abspath(__file__)}' --einrichten"
 
 
@@ -64,6 +69,13 @@ def _token_anfrage(felder):
         if code == "invalid_grant":
             raise GoogleFehler(f"Google-Anmeldung abgelaufen oder widerrufen. Neu anmelden: {EINRICHTEN}") from None
         raise GoogleFehler(f"Google-Anmeldung fehlgeschlagen (HTTP {e.code} {code})") from None
+
+
+def _adresse(zugang, ruf):
+    """Adresse des angemeldeten Kontos; ohne Gmail-Recht über die Kontoangaben."""
+    if any("gmail" in r for r in RECHTE[zugang]):
+        return ruf(GMAIL + "/profile")["emailAddress"]
+    return ruf(KONTO_URL)["email"]
 
 
 class Google:
@@ -117,7 +129,7 @@ class Google:
 
     # ---------- Gmail lesen ----------
     def konto(self):
-        return self.ruf(GMAIL + "/profile")["emailAddress"]
+        return _adresse(self.zugang, self.ruf)
 
     def suchen(self, q, hoechstens=None):
         """Mail-IDs zur Gmail-Suche, neueste zuerst."""
@@ -184,7 +196,7 @@ def _anmelden(client, zugang, konto=None):
     fehlt = set(RECHTE[zugang]) - set(t.get("scope", "").split())
     if fehlt:
         raise GoogleFehler("Im Browser wurden nicht alle Häkchen gesetzt, es fehlt: " + ", ".join(x.removeprefix(_S) for x in fehlt))
-    ist = json.loads(_http(GMAIL + "/profile", kopf={"Authorization": "Bearer " + t["access_token"]}))["emailAddress"]
+    ist = _adresse(zugang, lambda url: json.loads(_http(url, kopf={"Authorization": "Bearer " + t["access_token"]})))
     if konto and ist.lower() != konto.lower():
         raise GoogleFehler(f"Falsches Konto angemeldet: {ist} statt {konto}")
     _geheim_schreiben(zugang, {"refresh_token": t["refresh_token"]})
@@ -211,8 +223,20 @@ def einrichten(datei=None, konto=None):
     return konto
 
 
+def kontakte_freigeben():
+    """Schreibrecht für Kontakte als eigene Anmeldung; muss dasselbe Konto sein wie der volle Zugang."""
+    client = _geheim_lesen("client")
+    if not client:
+        raise GoogleFehler(f"Google-Zugang noch nicht eingerichtet. Einmalig im Terminal: {EINRICHTEN}")
+    konto = _anmelden(client, "kontakte", Google("voll").konto())
+    print(f"Kontakte dürfen jetzt geändert werden ({konto}).")
+    return konto
+
+
 def pruefen():
     for z in RECHTE:
+        if z in FREIWILLIG and not _geheim_lesen(z):
+            continue
         g = Google(z)
         print(f"  {z}: {g.konto()}")
     g.ruf(KALENDER + "/users/me/calendarList", params={"maxResults": 1})
@@ -224,11 +248,14 @@ def pruefen():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Google-Zugang einrichten oder prüfen")
     ap.add_argument("--einrichten", nargs="?", const="", metavar="client_secret.json")
+    ap.add_argument("--kontakte", action="store_true")
     ap.add_argument("--pruefen", action="store_true")
     a = ap.parse_args()
     try:
         if a.einrichten is not None:
             einrichten(a.einrichten or None)
+        elif a.kontakte:
+            kontakte_freigeben()
         elif a.pruefen:
             pruefen()
         else:
