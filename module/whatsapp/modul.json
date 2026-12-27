@@ -1,0 +1,48 @@
+{
+  "id": "whatsapp",
+  "name": "WhatsApp",
+  "name_en": "WhatsApp",
+  "beschreibung": "Gibt Claude deine WhatsApp-Chats (MCP «whatsapp»): suchen, lesen und nach Rückfrage senden. Läuft im Hintergrund auf diesem Computer. Inoffizielle Anbindung als verknüpftes Gerät: WhatsApp kann das Konto sperren.",
+  "standard": false,
+  "reihenfolge": 35,
+  "haken": "haken.py",
+  "mcp": [
+    {
+      "name": "whatsapp",
+      "skript": "whatsapp_mcp.py",
+      "zweck": "WhatsApp-Chats lesen und senden"
+    }
+  ],
+  "dienste": [
+    {
+      "name": "whatsapp",
+      "ordner": ".",
+      "befehl": [
+        "{kern_python}",
+        "-u",
+        "{modul}/bruecke.py"
+      ],
+      "nur_eigene": true
+    }
+  ],
+  "leitstand": {
+    "seiten": [
+      {
+        "route": "whatsapp",
+        "titel": "WhatsApp",
+        "ikon": "sprechblase",
+        "beschreibung": "Verbindung und Kopplung mit dem Handy",
+        "skript": "leitstand/whatsappseite.js"
+      }
+    ],
+    "css": [
+      "leitstand/whatsapp.css"
+    ],
+    "sprache_en": "leitstand/sprache-en.json"
+  },
+  "tests": "tests",
+  "en": {
+    "name": "WhatsApp",
+    "beschreibung": "Gives Claude your WhatsApp chats (MCP “whatsapp”): search, read and, after asking, send. Runs in the background on this computer. Unofficial connection as a linked device: WhatsApp may ban the account."
+  }
+}

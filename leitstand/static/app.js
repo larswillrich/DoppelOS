@@ -174,6 +174,7 @@ const PFADE = {
   zahnrad: '<path d="M2.500 5h6M11.500 5h2M2.500 11h2M7.500 11h6"/><circle cx="10" cy="5" r="1.600"/><circle cx="6" cy="11" r="1.600"/>',
   pfeil: '<path d="M6 3.5L10.5 8 6 12.5"/>',
   auto: '<path d="M2.5 10.5V9l1.3-3.2a1.5 1.5 0 011.4-.9h5.6a1.5 1.5 0 011.4.9L13.5 9v1.5a1 1 0 01-1 1h-9a1 1 0 01-1-1z"/><path d="M2.5 9h11"/><circle cx="5" cy="11.5" r="1.2"/><circle cx="11" cy="11.5" r="1.2"/>',
+  sprechblase: '<path d="M8 2.5a5.5 5.5 0 11-2.700 10.300L2.500 13.500l.8-2.700A5.5 5.5 0 018 2.500z"/>',
   koffer: '<rect x="2.5" y="5" width="11" height="8" rx="1.5"/><path d="M6 5V3.8a1 1 0 011-1h2a1 1 0 011 1V5M2.5 8.5h11"/>',
 };
 export const ikon = (n) => new Roh(`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PFADE[n] || ""}</svg>`);

@@ -170,6 +170,11 @@ def repair_needed():
     return needed
 
 
+def restart_needed(service, changed):
+    """Dienste mit «nur_eigene» (z.B. eine Verbindung nach aussen) starten nur neu, wenn sich Dateien ihres Moduls ändern."""
+    return not service.get("nur_eigene") or any(k.startswith(f"module/{service['modul']}/") for k in changed)
+
+
 def reload_app(changed):
     for d in SERVICES.values():          # eigene Python-Umgebungen der Module (uv)
         venv = Path(d["venv"]) if d["venv"] else None
@@ -195,7 +200,7 @@ def reload_app(changed):
         subprocess.run([ROOT / "menueleiste/installieren.sh"], check=True)
     else:
         subprocess.run(["launchctl", "kickstart", "-k", f"{DOMAIN}/{PREFIX}ablagemenue"], check=True)
-    for name in [*SERVICES, "leitstand"]:
+    for name in [*(n for n, d in SERVICES.items() if restart_needed(d, changed)), "leitstand"]:
         subprocess.run(["launchctl", "kickstart", "-k", f"{DOMAIN}/{PREFIX}{name}"], check=True)
 
 

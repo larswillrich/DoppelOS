@@ -60,6 +60,17 @@ class Beschreibungen(unittest.TestCase):
         self.assertIsNone(M.angebot("lohnverlauf", e))
 
 
+class Neustart(unittest.TestCase):
+    def test_nur_eigene(self):
+        """Ein Dienst mit «nur_eigene» läuft weiter, wenn sich anderswo etwas ändert."""
+        sys.path.insert(0, os.path.join(REPO, "menueleiste"))
+        import dienste
+        eigen, normal = {"modul": "whatsapp", "nur_eigene": True}, {"modul": "finanzen", "nur_eigene": False}
+        self.assertFalse(dienste.restart_needed(eigen, {"wissen/graph.py", "app"}))
+        self.assertTrue(dienste.restart_needed(eigen, {"module/whatsapp/bruecke.py"}))
+        self.assertTrue(dienste.restart_needed(normal, {"wissen/graph.py"}))
+
+
 class KernOhneModule(unittest.TestCase):
     def test_alles_aus(self):
         """Mit allen Modulen aus: keine Seiten, Dienste, Knöpfe, Abrufe; Kern-Skripte laufen trotzdem."""

@@ -14,7 +14,8 @@ modul.json (Pfade relativ zum Modulordner, alles ausser id und name freiwillig):
     einstellungen                          eigene Vorgaben, gespeichert unter einstellungen["modul"][id]
     felder                                 Felder dafür auf #/einstellungen: [{schluessel, titel, hilfe, platzhalter, art}]
     mcp                                    [{name, skript, python ("kern" oder Pfad), zweck}]
-    dienste                                [{name, ordner, befehl, pruefen (URL), venv (Ordner mit pyproject.toml)}]
+    dienste                                [{name, ordner, befehl, pruefen (URL), venv (Ordner mit pyproject.toml),
+                                           nur_eigene (Neustart nur, wenn sich Dateien dieses Moduls ändern)}]
     leitstand                              {seiten: [{route, titel, ikon, beschreibung, skript}], css: […], sprache_en: Datei}
     menueleiste                            {titel, titel_en, symbol (SF Symbol), ziel ("#/…"), hilfe, hilfe_en}
     ablauf                                 {abruf: Skript}: läuft im ersten Schritt des Ablagelaufs neben dem Mail-Abruf;
@@ -191,9 +192,9 @@ def mcp_server(e=None, alle_module=False):
 
 
 def dienste(e=None):
-    """[{name, modul, ordner, befehl, pruefen, venv}] der eingeschalteten Module."""
+    """[{name, modul, ordner, befehl, pruefen, nur_eigene, venv}] der eingeschalteten Module."""
     return [{"name": d["name"], "modul": m.id, "ordner": m.pfad(d.get("ordner", ".")), "befehl": m.befehl(d["befehl"]),
-             "pruefen": d.get("pruefen"), "venv": m.pfad(d["venv"]) if d.get("venv") else None}
+             "pruefen": d.get("pruefen"), "nur_eigene": bool(d.get("nur_eigene")), "venv": m.pfad(d["venv"]) if d.get("venv") else None}
             for m in aktiv(e) for d in m.dienste]
 
 

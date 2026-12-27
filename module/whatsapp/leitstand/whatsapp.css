@@ -1,0 +1,3 @@
+/* WhatsApp (module/whatsapp/leitstand/whatsappseite.js) */
+.wa-qr { display: block; width: 300px; max-width: 100%; aspect-ratio: 1; border-radius: 12px; background: #fff; }
+.wa-stand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }

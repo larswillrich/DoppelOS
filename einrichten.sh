@@ -17,7 +17,7 @@ fi
 command -v uv >/dev/null || brew install uv
 command -v pdftotext >/dev/null || brew install poppler
 [[ -x $VENV/bin/python ]] || uv venv --python 3.13 "$VENV"
-"$VENV/bin/python" -c "import mcp, olefile, sqlite_vec, yaml" 2>/dev/null || uv pip install --python "$VENV/bin/python" -r pyproject.toml
+"$VENV/bin/python" -c "import mcp, olefile, segno, sqlite_vec, yaml" 2>/dev/null || uv pip install --python "$VENV/bin/python" -r pyproject.toml
 EINSTELLUNGEN=$("$VENV/bin/python" wissen/pfade.py); eval "$EINSTELLUNGEN"     # APP, KENNUNG, VENVS (eigene Umgebungen der Module)
 for d in "${VENVS[@]}"; do [[ -x $d/.venv/bin/python ]] || (cd "$d" && uv sync --locked); done
 

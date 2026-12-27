@@ -11,6 +11,7 @@ module/
   karriere/     Seite #/karriere: Stelle, Bewerbungen, Personalvermittler, Lebenslauf; Lohnverlauf, wenn Finanzen an ist;
                 MCP «karriere»: aus einer Ausschreibung passgenauer Lebenslauf und Anschreiben
   gesundheit/   Gesundheitszwilling: eigene Datenbank, MCP «gesundheit», Seite #/gesundheit; Anschluss Apple Health
+  whatsapp/     WhatsApp-Brücke als Dienst (Programm ausserhalb des Repositorys), Seite #/whatsapp, MCP «whatsapp»; aus bei neuer Einrichtung
   mobilitaet/   Seite #/mobilitaet: Fahrzeuge mit Verträgen, Fristen und Zahlungen; Anschluss Tesla (MCP «tesla»)
 pakete/
   themen/       ein Lebensbereich je Datei: Unterkategorien, Vertragsarten, Zeitregeln
@@ -34,6 +35,7 @@ Modulen aus läuft.
   "felder": [{"schluessel": "schluessel", "titel": "…", "hilfe": "…", "art": "domain", "en": {…}}],   Felder auf der Einstellungsseite
   "mcp": [{"name": "beispiel", "skript": "beispiel_mcp.py", "zweck": "…"}],   python: Kern-Umgebung, sonst "python": "<pfad>"
   "dienste": [{"name": "beispiel", "ordner": "dienst", "venv": "dienst", "befehl": ["{venv}", "-m", "…"], "pruefen": "http://…"}],
+                                         "nur_eigene": true: Neustart nur bei Änderungen an diesem Modul, nicht bei jeder am Repository
   "leitstand": {"seiten": [{"route": "beispiel", "titel": "…", "ikon": "…", "beschreibung": "…", "skript": "leitstand/seite.js"}],
                 "css": ["leitstand/seite.css"], "sprache_en": "leitstand/sprache-en.json"},
   "menueleiste": {"titel": "…", "titel_en": "…", "symbol": "SF-Symbol", "ziel": "#/beispiel", "hilfe": "…", "hilfe_en": "…"},

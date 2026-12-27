@@ -83,6 +83,7 @@ The core always runs. Everything else is a module you switch on or off in the se
 | ❤️ | **Health** | Lab values, blood pressure, sleep and weight from your Apple Health export, plus diagnoses, medication and a prevention plan. Encrypted backup |
 | 💼 | **Career** | Current contract, applications with their status, recruiters, a CV built from your documents, salary over the years |
 | 🚗 | **Mobility** | Vehicles with leasing, insurance, service dates and costs; optional read-only Tesla connection |
+| 💬 | **WhatsApp** | Lets Claude search, read and (after asking) send your WhatsApp messages. Off by default: an unofficial linked device, WhatsApp may ban the account |
 | ✉️ | **Mail & calendar** | Pulls relevant attachments out of Gmail (read-only), and gives Claude your calendar, tasks and contacts |
 
 <table>

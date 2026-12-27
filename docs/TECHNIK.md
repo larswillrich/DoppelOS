@@ -106,7 +106,7 @@ Tests (ohne Modell, erfundene Daten): `~/.local/share/wissen/venv/bin/python -m 
 
 ## Lokale Abhängigkeiten
 
-- Python-Umgebung `~/.local/share/wissen/venv` (Python 3.13; direkt genutzt: `mcp`, `sqlite-vec`, `pyyaml`, `olefile`, siehe `pyproject.toml`)
+- Python-Umgebung `~/.local/share/wissen/venv` (Python 3.13; direkt genutzt: `mcp`, `sqlite-vec`, `pyyaml`, `olefile`, `segno`, siehe `pyproject.toml`)
 - Index `~/.local/share/wissen/index.sqlite`, Status/Ausgabe der Menüleisten-App ebenda
 - Ollama mit `bge-m3`; Homebrew `poppler` (`pdftotext`, `pdftoppm`)
 - `claude` CLI, Codex (ChatGPT.app oder `codex`), macOS `textutil`, `security`
@@ -147,6 +147,11 @@ belegte Zusatzangaben (`fakten.json`) und Schreibregeln; das Modell der Sitzung 
 ATS) und Anschreiben als PDF und prüft: Zahlen und Namen ohne Beleg, vertrauliche Namen, Begriffe der Ausschreibung, Seitenzahl, Lesbarkeit als Text. Die Prüfung erkennt keine falschen
 Aussagen ohne Zahl oder Namen, darum vor dem Versand lesen. Firma, Ort und Zeitraum sind gesperrt, der CV-Builder (Ordner mit `index.html`, `app.js`, `styles.css`, `data.js`) bleibt unverändert,
 verschickt wird nichts. Ordner: Einstellungen → Karriere.
+
+**WhatsApp** (`module/whatsapp/`, bei neuer Einrichtung aus): `installieren.sh` holt und baut [whatsapp-mcp](https://github.com/verygoodplugins/whatsapp-mcp) in fester Version nach
+`~/.local/share/whatsapp-mcp/app`; Kopplung und Nachrichten liegen dort unter `whatsapp-bridge/store/` (unverschlüsselt, nicht gesichert). `bruecke.py` läuft als Dienst `<Kennung>.whatsapp`
+(Port 8794, nur lokal, mit Token) und startet nur bei Änderungen am Modul neu (`nur_eigene`). Ins Protokoll `~/.local/share/wissen/whatsapp.log` kommen nur Warnungen und Fehler, keine Nachrichten.
+Koppeln und Zustand: `#/whatsapp`. Die Tools `send_*` und `mark_messages_read` gehören in Claude Code unter `permissions.ask`. Es ist eine inoffizielle Anbindung: keine Massen- oder automatischen Nachrichten.
 
 **MCP `gesundheit`** (`module/gesundheit/gesundheit_mcp.py`, Logik in `module/gesundheit/gesundheitspflege.py`): lesen (`ueberblick`, `werte`, `eintraege`, `plan`, `datenmodell`, `sql` nur lesend), erfassen und korrigieren,
 Plan pflegen, Apple-Health-Export einlesen. Jede Änderung steht mit dem Stand davor und danach in der Tabelle `aenderungen` und lässt sich zurücknehmen, danach folgt die verschlüsselte Sicherung.
