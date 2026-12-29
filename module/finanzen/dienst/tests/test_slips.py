@@ -76,6 +76,17 @@ def test_same_reference_every_month_is_reused_without_the_old_month():
     assert S.pick([_slip(1, "2025-01-05")], [], set(), START) is None
 
 
+def test_open_amount_of_a_slip_for_every_month_comes_from_the_plan():
+    slips = [_slip(1, "2026-11-12", standing=1, amount="")]
+    s = S.pick(slips, [("2026-11-16", 900.0)], set(), START, planned=600.5)
+    assert s["amount"] == 600.5 and not s["reused"] and S.parse(s["payload"])["amount"] == 600.5
+    for paid, marked in (([("2026-12-05", 600.5)], set()), ([], {1})):      # next month: the same slip again
+        s = S.pick(slips, paid, marked, START, planned=600.5)
+        assert s["amount"] == 600.5 and s["reused"]
+    assert S.pick(slips, [], set(), START)["amount"] is None and S.pick(slips, [], set(), START, planned=600.5, currency="EUR")["amount"] is None
+    assert S.pick([_slip(1, "2026-11-12", amount="")], [], set(), START, planned=600.5)["amount"] is None       # an ordinary bill: type it in
+
+
 def test_other_bills_of_the_same_creditor_are_left_out():
     slips = [_slip(1, "2026-11-20", ref=1), _slip(2, "2026-11-25", ref=2, amount="54.60")]
     assert S.pick(slips, [("2026-11-26", 2000.0)], set(), START, planned=2000) is None

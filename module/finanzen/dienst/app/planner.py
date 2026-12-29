@@ -382,7 +382,7 @@ def overview(conn, today: date | None = None) -> dict:
             {"id": i["id"], "name": i["name"], "amount": round(_chf(i["amount"], i["currency"], rate), 2),
              "day": i["typical_day"], "paid": i["paid_this_month"],
              "marked": i["marked_paid"], "pending": i["pending_debit"],
-             "slip": None if i["paid_this_month"] else slips.public(slips.for_item(conn, i["id"], hits.get(i["id"], []), cyc.start, i["amount"])),
+             "slip": None if i["paid_this_month"] else slips.public(slips.for_item(conn, i["id"], hits.get(i["id"], []), cyc.start, i["amount"], i["currency"])),
              "slip_missing": not i["paid_this_month"] and i["id"] in with_slips,
              "paid_by_bank": bool(i["actual"] and i["actual"].get("found") and i["actual"]["this_month"] >= 0.5 * (i["amount"] or 1))}
             for i in sorted(act, key=lambda x: x["typical_day"] or 99)
@@ -476,7 +476,7 @@ GROUPS = [  # fixed order = fixed colour in the UI (first seven keep their old c
     ("housing", "Housing"), ("taxes", "Tax reserve"), ("loans", "Loans"), ("health", "Health & fitness"),
     ("family", "Family support"), ("subs", "Subscriptions & digital"), ("annual", "Annual & quarterly"),
     ("mobility", "Car & mobility"), ("fees", "Bank & account fees"), ("internet", "Internet"),
-    ("other", "Other"),
+    ("pension", "Pension savings"), ("other", "Other"),
 ]
 # The plan item's section decides the group, so moving an item is a matter of editing its section in the plan.
 SECTION_GROUP = {
@@ -484,6 +484,7 @@ SECTION_GROUP = {
     "family": "family", "digital services": "subs", "subscriptions": "subs",
     "transfers": "subs",  # fixed transfers you make yourself are settlements of shared subscriptions
     "mobility": "mobility", "bank fees": "fees", "credit card": "card", "internet": "internet",
+    "pension": "pension",  # paid in every month (kind 'monthly'); a yearly payment (kind 'saving') stays in the reserve
 }
 
 

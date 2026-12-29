@@ -187,7 +187,7 @@ const DE = {
   "“{}” added": "«{}» hinzugefügt",
   // plan groups, sections and accounts (app/planner.py)
   "Tax reserve": "Steuerrücklage", "Loans": "Kredite", "Health & fitness": "Gesundheit & Fitness", "Family support": "Unterstützung Familie",
-  "Annual & quarterly": "Jährlich & vierteljährlich", "Car & mobility": "Auto & Mobilität", "Bank & account fees": "Bank- & Kontogebühren", "Internet": "Internet",
+  "Annual & quarterly": "Jährlich & vierteljährlich", "Car & mobility": "Auto & Mobilität", "Bank & account fees": "Bank- & Kontogebühren", "Internet": "Internet", "Pension savings": "Vorsorge",
   "Annual": "Jährlich", "Credit card": "Kreditkarte", "Decisions": "Entscheide", "Digital services": "Digitale Dienste", "Health": "Gesundheit", "Loans": "Kredite",
   "Mobility": "Mobilität", "Taxes": "Steuern", "Transfers": "Überträge", "Added": "Hinzugefügt",
 

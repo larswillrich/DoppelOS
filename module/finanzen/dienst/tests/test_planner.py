@@ -121,3 +121,13 @@ def test_old_plans_with_bank_names_become_roles():
     assert {i["account"] for i in d["items"]} == {"main", "main card"}
     assert d["roles"]["main"] == "UBS" and d["roles"]["spending"] == "Everyday account"
     assert P.roles(conn)["main"]["account_id"] == "U"
+
+
+def test_monthly_pension_payment_is_a_group_of_its_own_and_no_reserve():
+    conn = _db()
+    P.save_item(conn, {"kind": "monthly", "section": "Pension", "name": "Pension account", "amount": 600, "account": "main"})
+    P.save_item(conn, {"kind": "saving", "section": "Pension", "name": "Pension once a year", "amount": 1200, "account": "main", "months": "12"})
+    o = P.overview(conn, today=date(2026, 11, 22))
+    amounts = {g["key"]: g["amount"] for g in o["groups"]["groups"]}
+    assert amounts["pension"] == 600 and amounts["annual"] == 110
+    assert "Pension account" not in [r["name"] for r in o["today"]["reserve_items"]]

@@ -168,12 +168,21 @@ def _order(s: dict) -> tuple:
     return (s["due"] or s["issued"] or "", s["page"], s["id"])
 
 
-def pick(slips: list[dict], bookings: list[tuple[str, float]], marked: set[int], cycle_start: date, planned: float = 0) -> dict | None:
+def _fill_in(s: dict, amount: float) -> dict:
+    lines = s["payload"].split("\n")
+    lines[18] = f"{amount:.2f}"
+    return {**s, **parse("\n".join(lines))}
+
+
+def pick(slips: list[dict], bookings: list[tuple[str, float]], marked: set[int], cycle_start: date, planned: float = 0,
+         currency: str = "CHF") -> dict | None:
     """The slip to pay next, or None. slips: rows of one plan item; bookings: (date, amount) seen by the bank;
     planned: amount in the plan (0 = any)."""
     slips = sorted(({**s, **parse(s["payload"])} for s in slips), key=_order)
     if planned:
         slips = [s for s in slips if s["amount"] is None or abs(s["amount"] - planned) <= OFF_PLAN * planned]
+        # one slip for every month with an open amount (e.g. pension account): you decide the amount, so the plan fills it in
+        slips = [_fill_in(s, planned) if s["standing"] and s["amount"] is None and s["currency"] == currency else s for s in slips]
     if not slips:
         return None
     free, last_used = sorted(bookings), -1
@@ -200,11 +209,12 @@ def pick(slips: list[dict], bookings: list[tuple[str, float]], marked: set[int],
     return {**s, **parse("\n".join(lines)), "reused": True, "new_account": len(ibans) > 1 and len(same) == 1}
 
 
-def for_item(conn, item_id: int, bookings: list[tuple[str, float]], cycle_start: date, planned: float = 0) -> dict | None:
+def for_item(conn, item_id: int, bookings: list[tuple[str, float]], cycle_start: date, planned: float = 0,
+             currency: str = "CHF") -> dict | None:
     rows = [dict(r) for r in conn.execute("SELECT * FROM pay_slips WHERE item_id = ?", (item_id,))]
     issued = {r["id"]: r["issued"] or "" for r in rows}      # a later bill with exactly the same code is open again
     marked = {s for s, day in conn.execute("SELECT slip_id, paid_on FROM bill_payments WHERE item_id = ?", (item_id,)) if s in issued and day >= issued[s]}
-    return pick(rows, bookings, marked, cycle_start, planned)
+    return pick(rows, bookings, marked, cycle_start, planned, currency)
 
 
 def public(slip: dict | None) -> dict | None:

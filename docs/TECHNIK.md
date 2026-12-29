@@ -117,6 +117,7 @@ Tests (ohne Modell, erfundene Daten): `~/.local/share/wissen/venv/bin/python -m 
 - QR-Einzahlungsscheine: `module/finanzen/scheine.py` (Ablagelauf, Schritt 4) meldet neue PDFs, `dienst/app/slips.py` liest den Swiss-QR-Code (ohne Modell),
   ordnet ihn über `match` einem Planposten zu und wählt den nächsten unbenutzten Schein. Die Planseite zeigt ihn je Rechnung und vermerkt «bezahlt»
   (Tabelle `bill_payments`); bis zur Buchung in den Bankdaten bleibt der Betrag vom Saldo abgezogen. Nach einem neuen Planposten: `scheine.py --alle`.
+  Ein Schein mit `standing = 1` (Tabelle `pay_slips`) gilt jeden Monat; ist sein Betrag offen, setzt der Code den Betrag aus dem Plan ein.
 - `module/finanzen/dienst/` (hier im Repository, eigene `.venv`: `uv sync`) für den Finanz-Sync; `finanzen.py` liest deren Datenbank
 - MCP-Registrierung von `wissen/mcp_server.py`: `.mcp.json` im Ablageordner, `~/.claude.json`, `~/.codex/config.toml`
 

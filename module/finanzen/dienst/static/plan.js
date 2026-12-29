@@ -17,7 +17,7 @@ const day = (iso) => { const d = new Date(iso + "T12:00"); return `${d.getDate()
 const wday = (iso) => new Date(iso + "T12:00").toLocaleDateString(DATUM, { weekday: "short" });
 
 // Group colours: fixed order, starting at series-2 so the accent (series-1) stays reserved for money you move.
-const GROUP_ORDER = ["housing", "taxes", "loans", "health", "family", "subs", "annual", "mobility", "fees", "internet"];
+const GROUP_ORDER = ["housing", "taxes", "loans", "health", "family", "subs", "annual", "mobility", "fees", "internet", "pension"];
 // "other" = unsorted plan items: neutral grey instead of a category colour
 const gcolor = (k) => (k === "other" ? css("--text-muted") : css(`--series-${GROUP_ORDER.indexOf(k) + 2}`));
 const alpha = (hex, a) => `color-mix(in srgb, ${hex} ${Math.round(a * 100)}%, transparent)`;
